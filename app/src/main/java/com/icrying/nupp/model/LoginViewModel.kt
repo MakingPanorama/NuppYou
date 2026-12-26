@@ -25,7 +25,7 @@ data class LoginUiState(
 )
 
 class LoginViewModel(
-    private val studentApi: StudentApi = NetworkModule.createApi(StudentApi::class.java),
+    private val studentApi: StudentApi = NetworkModule.studentApi,
 ): ViewModel() {
     private val _loginState = MutableStateFlow(LoginUiState())
     val loginState: StateFlow<LoginUiState> = _loginState.asStateFlow()
