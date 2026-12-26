@@ -1,7 +1,9 @@
 package com.icrying.nupp.model
 
+import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
+@Serializable
 data class Lesson(
     val date: String,
     val number: Int,
