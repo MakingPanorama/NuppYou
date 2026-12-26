@@ -52,8 +52,11 @@ class ScheduleStorage(context: Context) {
         val trimmed = current.filterKeys { dateStr ->
             val date =
                 runCatching { LocalDate.parse(dateStr) }.getOrNull() ?: return@filterKeys false
-            !date.isBefore(minDate)
+            !date.isBefore(minDate) && !date.isAfter(minDate.plusDays(60))
         }
+            .toList()
+            .sortedBy { it.first }
+            .toMap()
 
         val tempFile = File(file.parentFile, "${file.name}.tmp")
         tempFile.writeText(json.encodeToString(trimmed))
