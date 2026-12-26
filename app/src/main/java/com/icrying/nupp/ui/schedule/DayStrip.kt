@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import com.icrying.nupp.model.DayItem
 import com.icrying.nupp.model.Lesson
 import com.icrying.nupp.model.LoadDirection
-import kotlinx.coroutines.flow.SharedFlow
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -48,32 +47,15 @@ fun DayStrip(
     selectedDay: LocalDate,
     onDayClick: (DayItem) -> Unit,
     lessons: Map<LocalDate, List<Lesson>> = emptyMap(),
-    scrollToCurDay: SharedFlow<Unit>,
+    //scrollToCurDay: SharedFlow<Unit>,
     isLoadingMore: Boolean,
     onLoadDir: (LoadDirection) -> Unit
 ) {
-    val listState = rememberLazyListState()
-    var previousSelectedDate by remember { mutableStateOf<LocalDate?>(null) }
-
-    var anchorDate by remember { mutableStateOf<LocalDate?>(null) }
-
-// Поки користувач не скролить при додаванні — тримаємо першу видиму дату
-    LaunchedEffect(days.firstOrNull()?.date) {
-        val firstDay = days.firstOrNull()?.date ?: return@LaunchedEffect
-        val savedAnchor = anchorDate
-
-        // Якщо спереду додалися дні (нова перша дата стала РАНІШОЮ за збережену)
-        if (savedAnchor != null && firstDay.isBefore(savedAnchor)) {
-            val newIndexOfAnchor = days.indexOfFirst { it.date == savedAnchor }
-            if (newIndexOfAnchor > 0) {
-                listState.scrollToItem(
-                    index = newIndexOfAnchor,
-                    scrollOffset = listState.firstVisibleItemScrollOffset
-                )
-            }
-        }
-        anchorDate = firstDay
+    val initialIndex = remember {
+        days.indexOfFirst { it.date == selectedDay }.coerceAtLeast(0)
     }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
+    var previousSelectedDate by remember { mutableStateOf<LocalDate?>(null) }
 
     val shouldLoadMore by remember {
         derivedStateOf {
@@ -104,15 +86,6 @@ fun DayStrip(
         }
     }
 
-    LaunchedEffect(Unit) {
-        scrollToCurDay.collect {
-            val index = days.indexOfFirst { it.date == selectedDay }
-            if (index != -1) {
-                listState.animateScrollToItem((index - 2).coerceAtLeast(0))
-            }
-        }
-    }
-
     LaunchedEffect(selectedDay, days.isNotEmpty()) {
         val newIndex = days.indexOfFirst { it.date == selectedDay }
         if (newIndex == -1) return@LaunchedEffect
@@ -128,7 +101,8 @@ fun DayStrip(
 
             if (selectedDay.isAfter(prevDate)) {
                 // Рух ВПЕРЕД: шукаємо наступний день, де є пари
-                val nextActiveIndex = (newIndex + 1 until days.size)
+                val endIndex = (newIndex + 8).coerceAtMost(days.lastIndex)
+                val nextActiveIndex = (newIndex + 1..endIndex)
                     .firstOrNull { !lessons[days[it].date].isNullOrEmpty() }
                     ?: newIndex
 
@@ -140,7 +114,8 @@ fun DayStrip(
                 }
             } else {
                 // Рух НАЗАД: шукаємо попередній день, де є пари
-                val prevActiveIndex = (newIndex - 1 downTo 0)
+                val startIndex = (newIndex - 8).coerceAtLeast(0)
+                val prevActiveIndex = (newIndex - 1 downTo startIndex)
                     .firstOrNull { !lessons[days[it].date].isNullOrEmpty() }
                     ?: newIndex
 
