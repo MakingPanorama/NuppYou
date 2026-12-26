@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -22,8 +23,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.icrying.nupp.model.DayItem
 import com.icrying.nupp.model.LoadDirection
+import com.icrying.nupp.model.MainViewModel
 import com.icrying.nupp.model.ScheduleUiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharedFlow
@@ -31,13 +34,14 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.seconds
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun ScheduleScreen(
-    uiState: ScheduleUiState,
+    mainView: MainViewModel = viewModel(),
     scrollToCurrentDay: SharedFlow<Unit>,
     onDayClick: (DayItem) -> Unit,
-    onLoadDir: (LoadDirection) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -49,28 +53,36 @@ fun ScheduleScreen(
         }
     }
 
+    val uiState = mainView.uiState.collectAsStateWithLifecycle().value
     val days = uiState.days
     val initialPage = remember(days.isNotEmpty()) {
         uiState.days.indexOfFirst { it.date == uiState.selectedDay }.coerceAtLeast(0)
     }
-
     val pagerState = rememberPagerState(
         initialPage = initialPage,
         pageCount = { uiState.days.size }
     )
 
+    DisposableEffect(Unit) {
+        onDispose {
+            //mainView.clearDays()
+        }
+    }
+
     LaunchedEffect(uiState.selectedDay) {
         val targetPage = days.indexOfFirst { it.date == uiState.selectedDay }
-        if (targetPage != -1 &&
-            targetPage != pagerState.currentPage &&
-            !pagerState.isScrollInProgress
-        ) {
+        if (targetPage == -1 || pagerState.settledPage == targetPage) return@LaunchedEffect
+
+        val distance = kotlin.math.abs(pagerState.currentPage - targetPage)
+        if (distance <= 2) {
+            pagerState.animateScrollToPage(targetPage)
+        } else {
             pagerState.scrollToPage(targetPage)
         }
     }
 
-    LaunchedEffect(pagerState.currentPage, days) {
-        val pageDate = days.getOrNull(pagerState.currentPage) ?: return@LaunchedEffect
+    LaunchedEffect(pagerState.settledPage, days) {
+        val pageDate = days.getOrNull(pagerState.settledPage) ?: return@LaunchedEffect
         if (pageDate != uiState.selectedDay) {
             onDayClick(pageDate)
         }
@@ -87,7 +99,7 @@ fun ScheduleScreen(
             lessons = uiState.lessonsByDay,
             scrollToCurDay = scrollToCurrentDay,
             isLoadingMore = uiState.isLoadingMore,
-            onLoadDir = onLoadDir
+            onLoadDir = mainView::loadMoreOrLessDays
         )
         Spacer(modifier=modifier.height(16.dp))
 
