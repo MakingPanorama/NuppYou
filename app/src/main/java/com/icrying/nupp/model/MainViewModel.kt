@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.icrying.nupp.communication.NetworkModule
 import com.icrying.nupp.communication.ScheduleApi
+import com.icrying.nupp.communication.ScheduleDayDto
 import com.icrying.nupp.communication.ScheduleRequest
 import com.icrying.nupp.communication.toLessons
 import com.icrying.nupp.ui.navigation.AppTab
@@ -22,7 +23,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 enum class LoadDirection { NEXT, PREVIOUS }
 class MainViewModel(
-    private val scheduleApi: ScheduleApi = NetworkModule.createApi(ScheduleApi::class.java)
+    private val scheduleApi: ScheduleApi = NetworkModule.scheduleApi
 ) : ViewModel() {
     private val _selectedTab = MutableStateFlow(AppTab.HOME)
     private val _uiState = MutableStateFlow(createInitialUiState())
@@ -32,18 +33,42 @@ class MainViewModel(
     val selectedTab: StateFlow<AppTab> = _selectedTab.asStateFlow()
     val uiState: StateFlow<ScheduleUiState> = _uiState.asStateFlow()
 
+    val profileStorage = NetworkModule.profileStorage.profileFlow
     fun onTabClicked(tab: AppTab) {
         if (tab == AppTab.SCHEDULE) {
             val currentDay = LocalDate.now(ZoneId.of("Europe/Kyiv"))
-            //val startMonth = currentDay.withDayOfMonth(1)
-            //val endMonth = currentDay.withDayOfMonth(currentDay.lengthOfMonth())
-
-            refreshSchedule(merge=false)
-            _scrollToCurrentDayEvent.tryEmit(Unit)
+            loadFromCache()
             _uiState.update {current -> current.copy(selectedDay = currentDay)}
         }
 
         _selectedTab.value = tab
+    }
+
+    init {
+        loadFromCache()
+    }
+
+    private fun loadFromCache(): Boolean {
+        val today = LocalDate.now(ZoneId.of("Europe/Kyiv"))
+        val cached = NetworkModule.scheduleStorage.scheduleFlow.value
+        if (cached.isNullOrEmpty()) {
+            _uiState.update {
+                it.copy(days = buildDay(today.minusDays(14), today.plusDays(14)))
+            }
+            return false
+        }
+        val mapped = cached.mapKeys { LocalDate.parse(it.key) }
+
+
+        val minCachedDate = minOf(mapped.keys.min(), today)
+        val maxCachedDate = maxOf(mapped.keys.max(), today.plusDays(14))
+        val days = buildDay(minCachedDate, maxCachedDate)
+
+        Log.d("ScheduleProbs", "Loaded lessons from cache: $mapped")
+        _uiState.update { state ->
+            state.copy(lessonsByDay = mapped, days = days )
+        }
+        return true
     }
 
     fun loadMoreOrLessDays(
@@ -69,19 +94,7 @@ class MainViewModel(
             "loadMoreDays: dir=$direction, count=$count | from=$fromDate -> to=$toDate"
         )
 
-        val newDays = buildDay(fromDate, toDate)
-
-        _uiState.update { state ->
-            val mergedDays = when (direction) {
-                LoadDirection.NEXT -> state.days + newDays
-                LoadDirection.PREVIOUS -> newDays + state.days
-            }.distinctBy { it.date }
-
-            state.copy(
-                days = mergedDays
-            )
-        }
-        refreshSchedule(dateStart = fromDate, dateEnd = toDate, merge = true)
+        refreshSchedule(dateStart = fromDate, dateEnd = toDate, merge = true, direction)
     }
 
     fun onDateClicked(day: DayItem) {
@@ -93,8 +106,7 @@ class MainViewModel(
 
     fun refreshSchedule(
         dateStart: LocalDate = LocalDate.now().withDayOfMonth(1),
-        dateEnd: LocalDate = LocalDate.now().withDayOfMonth(LocalDate.now().lengthOfMonth()),
-        studentID: Int = 31224, merge: Boolean) {
+        dateEnd: LocalDate = LocalDate.now().withDayOfMonth(LocalDate.now().lengthOfMonth()), merge: Boolean, direction: LoadDirection? = null) {
         if (merge && _uiState.value.isLoadingMore) return
         if (!merge && _uiState.value.isLoading) return
 
@@ -105,6 +117,11 @@ class MainViewModel(
             }
 
             try {
+                if (profileStorage.value?.accounts.isNullOrEmpty()) {
+                    val data = NetworkModule.studentApi.getUserInfo()
+                    NetworkModule.profileStorage.save(data)
+                }
+                val studentID = profileStorage.value?.accounts!!.first().id
                 val request = ScheduleRequest(
                     dateStart = dateStart,
                     dateEnd = dateEnd,
@@ -112,12 +129,29 @@ class MainViewModel(
                 )
                 Log.d("ScheduleProbs", "dateStart -> $dateStart , dateEnd -> $dateEnd", Throwable())
 
-                val lessons = scheduleApi.getStudentSchedule(request).toLessons()
+                val date: List<ScheduleDayDto> = scheduleApi.getStudentSchedule(request)
+                val lessons = date.toLessons()
                 val grouped = lessons.groupBy { LocalDate.parse(it.date) }
                 Log.d("ScheduleProbs", "LESSONS: $grouped")
 
+                NetworkModule.scheduleStorage.saveDays(
+                    grouped.mapKeys { it.key.toString() }
+                )
+
+
+
+                Log.d("ScheduleProbs", "Lessons: $grouped")
+                val newDays = if (direction != null) buildDay(dateStart, dateEnd) else emptyList()
+
                 _uiState.update { current ->
+                    val updatedDays = when (direction) {
+                        LoadDirection.NEXT -> (current.days + newDays).distinctBy { it.date }
+                        LoadDirection.PREVIOUS -> (newDays + current.days).distinctBy { it.date }
+                        null -> current.days
+                    }
+
                     current.copy(
+                        days = updatedDays,
                         lessonsByDay = if (merge) current.lessonsByDay + grouped else grouped
                     )
                 }
@@ -135,11 +169,9 @@ class MainViewModel(
 
     private fun createInitialUiState(): ScheduleUiState {
         val today = LocalDate.now(ZoneId.of("Europe/Kyiv"))
-        val days: List<DayItem> = buildDay(today, today.plusDays(14))
 
         return ScheduleUiState(
             selectedDay = today,
-            days = days
         )
     }
 }
