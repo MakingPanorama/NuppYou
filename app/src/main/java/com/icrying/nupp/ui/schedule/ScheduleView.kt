@@ -1,5 +1,6 @@
 package com.icrying.nupp.ui.schedule
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -23,27 +24,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.icrying.nupp.model.DayItem
-import com.icrying.nupp.model.LoadDirection
 import com.icrying.nupp.model.MainViewModel
-import com.icrying.nupp.model.ScheduleUiState
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.SharedFlow
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.seconds
-import androidx.compose.runtime.collectAsState
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun ScheduleScreen(
     mainView: MainViewModel = viewModel(),
-    scrollToCurrentDay: SharedFlow<Unit>,
-    onDayClick: (DayItem) -> Unit,
-    onRefresh: () -> Unit,
-    modifier: Modifier = Modifier
+    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier
 ) {
     val kyivZone = remember { ZoneId.of("Europe/Kyiv") }
     val nowTick by produceState(initialValue = LocalDateTime.now(kyivZone)) {
@@ -69,6 +62,16 @@ fun ScheduleScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        mainView.scrollToCurrentDayEvent.collect {
+            val currentState = mainView.uiState.value
+            val targetIndex = currentState.days.indexOfFirst { it.date == currentState.selectedDay }
+            if (targetIndex == -1) return@collect
+
+            pagerState.scrollToPage(targetIndex)
+        }
+    }
+
     LaunchedEffect(uiState.selectedDay) {
         val targetPage = days.indexOfFirst { it.date == uiState.selectedDay }
         if (targetPage == -1 || pagerState.settledPage == targetPage) return@LaunchedEffect
@@ -79,12 +82,20 @@ fun ScheduleScreen(
         } else {
             pagerState.scrollToPage(targetPage)
         }
+
+    }
+
+    LaunchedEffect(days.firstOrNull()?.date) {
+        val targetPage = days.indexOfFirst { it.date == uiState.selectedDay }
+        if (targetPage != -1 && pagerState.currentPage != targetPage) {
+            pagerState.scrollToPage(targetPage)
+        }
     }
 
     LaunchedEffect(pagerState.settledPage, days) {
-        val pageDate = days.getOrNull(pagerState.settledPage) ?: return@LaunchedEffect
-        if (pageDate != uiState.selectedDay) {
-            onDayClick(pageDate)
+        val pageDay = days.getOrNull(pagerState.settledPage) ?: return@LaunchedEffect
+        if (pageDay.date != uiState.selectedDay) {
+            mainView.onDateClicked(pageDay)
         }
     }
 
@@ -95,9 +106,9 @@ fun ScheduleScreen(
         DayStrip(
             days = uiState.days,
             selectedDay = uiState.selectedDay,
-            onDayClick = onDayClick,
+            onDayClick = mainView::onDateClicked,
             lessons = uiState.lessonsByDay,
-            scrollToCurDay = scrollToCurrentDay,
+            //scrollToCurDay = scrollToCurrentDay,
             isLoadingMore = uiState.isLoadingMore,
             onLoadDir = mainView::loadMoreOrLessDays
         )
@@ -105,26 +116,26 @@ fun ScheduleScreen(
 
         PullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
-            onRefresh = onRefresh,
+            onRefresh = { mainView.refreshSchedule(uiState.selectedDay.minusDays(7), uiState.selectedDay.plusDays(7),merge = true) },
             modifier = modifier.fillMaxSize()
         ) {
             HorizontalPager(
                 state = pagerState,
-                key = { index -> uiState.days[index].date.toEpochDay() },
+                key = { index -> days.getOrNull(index)?.date ?: index },
                 modifier = Modifier.fillMaxSize(),
                 pageSpacing = 16.dp
             ) { pageIndex ->
-                val pageDate = uiState.days[pageIndex].date
-                val dayLessons = uiState.lessonsByDay[pageDate].orEmpty()
+                val pageDate = days[pageIndex]
+                val dayLessons = uiState.lessonsByDay[pageDate.date].orEmpty()
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState()),
                 ) {
                     if (dayLessons.isEmpty()) {
-                        EmptyLessonsState(uiState.selectedDay)
+                        EmptyLessonsState(pageDate.date)
                     } else {
-                        ViewLessons(dayLessons, uiState.selectedDay, nowTick)
+                        ViewLessons(dayLessons, pageDate.date, nowTick)
                     }
                 }
             }
