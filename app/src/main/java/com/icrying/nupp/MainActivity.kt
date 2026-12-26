@@ -69,7 +69,6 @@ fun MainScreen(
 
 ) {
     val selectedTab by mainViewModel.selectedTab.collectAsStateWithLifecycle()
-    val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         bottomBar = {
@@ -82,13 +81,7 @@ fun MainScreen(
         Box(modifier = Modifier.padding(innerPadding)) {
             when (selectedTab) {
                 //AppTab.HOME -> HomeScreen()
-                AppTab.SCHEDULE -> ScheduleScreen(
-                    uiState = uiState,
-                    scrollToCurrentDay = mainViewModel.scrollToCurrentDayEvent,
-                    onDayClick = mainViewModel::onDateClicked,
-                    onRefresh = {mainViewModel.refreshSchedule(merge = false)},
-                    onLoadDir = mainViewModel::loadMoreOrLessDays
-                )
+                AppTab.SCHEDULE -> ScheduleScreen()
                 else -> Unit
             }
         }
