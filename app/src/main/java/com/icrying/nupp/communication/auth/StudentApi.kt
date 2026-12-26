@@ -53,11 +53,94 @@ data class AdditionalDataDto(
     val balanceDate: LocalDate
 )
 
+/**
+ * Модель семестру, що повертається в API
+ */
+@Serializable
+data class SemesterDto(
+    val id: Int,
+    val year: Int,
+    val semester: Int,
+    val course: Int,
+    @SerialName("number") val overallSemester: Int
+)
+
+@Serializable
+data class DisciplineDto(
+    val disciplineName: String,
+    val departmentName: String,
+    val departmentFullName: String,
+    val group: String? = null,
+    val hours: Int,
+    val credit: Int,
+    @SerialName("type1") val lectionTime: Int,
+    @SerialName("type2") val practiceTime: Int,
+    @SerialName("type3") val seminarTime: Int,
+    @SerialName("type4") val laboratoryTime: Int,
+    val control: List<AttestationType>,
+
+)
+
+@Serializable
+data class OverallPerformanceDto(
+    val marks: List<DisciplinePerformanceDto>,
+    val statistics: StatisticsPerfomance,
+    @SerialName("semester_statistics") val semesterStatistics: List<StatisticsPerfomance>
+)
+
+@Serializable
+data class DisciplinePerformanceDto(
+    val discipline: String,
+    val type: Int,
+    val typeName: String,
+    val color: String,
+    @SerialName("bal5") val score5: Int,
+    @SerialName("bal100") val score100: Int,
+    @SerialName("ballEcts") val scoreEcts: Int,
+    val date: String,
+    val semesterNumber: Int
+)
+
+@Serializable
+data class StatisticsPerfomance(
+    @SerialName("number") val overallSemester: Int? = null,
+    val count: Int,
+    @SerialName("value") val averageScore: Double,
+    @SerialName("A") val a: Int = 0,
+    @SerialName("B") val b: Int = 0,
+    @SerialName("C") val c: Int = 0,
+    @SerialName("D") val d: Int = 0,
+    @SerialName("E") val e: Int = 0,
+    @SerialName("F") val f: Int = 0,
+    @SerialName("FX") val fx: Int = 0
+)
+
+// Helper
+@Serializable
+enum class AttestationType(val displayName: String) {
+    @SerialName("Екзамен")
+    EXAM("Екзамен"),
+    @SerialName("Диф.залік")
+    DIFF_CREDIT("Диф.залік"),
+    @SerialName("Курсова робота")
+    COURSEWORK("Курсова робота")
+}
+
 @Serializable
 data class LoginRequest(
     val username: String,
     val password: String,
-    @SerialName("app_key") val appKey: String = ""
+    @SerialName("app_key") val appKey: String = "434fd4g45ggf4yh5u906723dsf4"
+)
+
+/**
+ * Запит для отримання списку [DisciplineDto]
+ */
+@Serializable
+data class IndividualPlanRequest(
+    val year: Int,
+    val semester: Int,
+    val semesterId: Int
 )
 
 @Serializable
@@ -65,12 +148,52 @@ data class AuthResponse(
     @SerialName("access_token") val accessToken: String
 )
 
-interface StudentApi {
-    @GET("additional/user/info")
-    suspend fun getUserInfo(): AccountProfileDto
 
+interface StudentApi {
+    /**
+     * Запит на вхід
+     * @param request запит [LoginRequest]
+     * @return повертає [AuthResponse.accessToken]
+     */
     @POST("login")
     suspend fun logIn(
         @Body request: LoginRequest
     ): AuthResponse
+
+    // Need Auth
+    /**
+     * Запит на додаткові дані про користувача
+     * @return повертає дані про користувача [AccountProfileDto]
+     */
+    @GET("additional/user/info")
+    suspend fun getUserInfo(): AccountProfileDto
+
+    // Need Auth
+    /**
+     * Завантажує список дисциплін облікового запису
+     * @param request задається [IndividualPlanRequest]
+     * @return Список дисциплін [DisciplineDto] за вказаний [IndividualPlanRequest.year], [IndividualPlanRequest.semester]. [IndividualPlanRequest.semesterId]
+     */
+    @POST("/additional/plan/individual")
+    suspend fun getUserIndividualPlan(
+        @Body request: IndividualPlanRequest
+    ): List<DisciplineDto>
+
+    // Need Auth
+    /**
+     * Завантажує дані про семестр облікового запису
+     * @return Повертає список моделей [SemesterDto]
+     */
+    @GET("/student/semester-list")
+    suspend fun getSemesterList(): List<SemesterDto>
+
+    // Need Auth
+    /**
+     * Запит на інформацію про загальну успішність протягом всього часу.
+     */
+    @POST("additonal/exam/overall-perfomance")
+    suspend fun getOverallPerfomance(): List<OverallPerformanceDto>
+
+    //@POST("additonal/exam/session")
+    //suspend fun get
 }
