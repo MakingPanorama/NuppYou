@@ -37,8 +37,13 @@ class MainViewModel(
     fun onTabClicked(tab: AppTab) {
         if (tab == AppTab.SCHEDULE) {
             val currentDay = LocalDate.now(ZoneId.of("Europe/Kyiv"))
-            loadFromCache()
-            _uiState.update {current -> current.copy(selectedDay = currentDay)}
+            if (_selectedTab.value == AppTab.SCHEDULE) {
+                _uiState.update { current -> current.copy(selectedDay = currentDay) }
+                _scrollToCurrentDayEvent.tryEmit(Unit)
+            } else {
+                loadFromCache()
+                _uiState.update {current -> current.copy(selectedDay = currentDay)}
+            }
         }
 
         _selectedTab.value = tab
@@ -58,7 +63,6 @@ class MainViewModel(
             return false
         }
         val mapped = cached.mapKeys { LocalDate.parse(it.key) }
-
 
         val minCachedDate = minOf(mapped.keys.min(), today)
         val maxCachedDate = maxOf(mapped.keys.max(), today.plusDays(14))
@@ -109,10 +113,12 @@ class MainViewModel(
         dateEnd: LocalDate = LocalDate.now().withDayOfMonth(LocalDate.now().lengthOfMonth()), merge: Boolean, direction: LoadDirection? = null) {
         if (merge && _uiState.value.isLoadingMore) return
         if (!merge && _uiState.value.isLoading) return
+        if (direction != null && _uiState.value.isLoadingMore) return
+        if (direction == null && _uiState.value.isRefreshing) return
 
         viewModelScope.launch {
             _uiState.update {
-                if (merge)  it.copy(isLoadingMore = true)
+                if (direction !=null)  it.copy(isLoadingMore = true)
                 else  it.copy(isRefreshing = true)
             }
 
@@ -138,21 +144,24 @@ class MainViewModel(
                     grouped.mapKeys { it.key.toString() }
                 )
 
-
-
                 Log.d("ScheduleProbs", "Lessons: $grouped")
                 val newDays = if (direction != null) buildDay(dateStart, dateEnd) else emptyList()
 
                 _uiState.update { current ->
                     val updatedDays = when (direction) {
-                        LoadDirection.NEXT -> (current.days + newDays).distinctBy { it.date }
-                        LoadDirection.PREVIOUS -> (newDays + current.days).distinctBy { it.date }
+                        LoadDirection.NEXT -> (current.days + newDays)
+                        LoadDirection.PREVIOUS -> (newDays + current.days)
                         null -> current.days
                     }
+                        .distinctBy { it.date }
+                        .sortedBy { it.date }
 
+                    val withoutUpdateRange = current.lessonsByDay.filterKeys { date ->
+                        date.isBefore(dateStart) || date.isAfter(dateEnd)
+                    }
                     current.copy(
                         days = updatedDays,
-                        lessonsByDay = if (merge) current.lessonsByDay + grouped else grouped
+                        lessonsByDay = if (merge) withoutUpdateRange + grouped else grouped
                     )
                 }
             } catch (e: CancellationException) {
