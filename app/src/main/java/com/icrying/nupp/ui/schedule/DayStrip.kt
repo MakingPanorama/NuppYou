@@ -108,10 +108,7 @@ fun DayStrip(
                     ?: newIndex
 
                 if (nextActiveIndex >= lastVisible) {
-                    listState.animateScrollToItem(
-                        (firstVisible + (nextActiveIndex - lastVisible + 1))
-                            .coerceAtMost(days.lastIndex)
-                    )
+                    listState.animateScrollToItem((firstVisible + (nextActiveIndex - lastVisible + 1)).coerceAtMost(days.lastIndex), scrollOffset = 60)
                 }
             } else {
                 // Рух НАЗАД: шукаємо попередній день, де є пари
