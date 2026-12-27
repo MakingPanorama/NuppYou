@@ -11,23 +11,33 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
+import kotlinx.serialization.Serializable
 
-enum class AppTab(val label: String, val icon: ImageVector) {
-    HOME("Головна", Icons.Outlined.Home),
-    SCHEDULE("Розклад", Icons.Outlined.CalendarMonth),
-    SETTINGS("Опції", Icons.Outlined.Settings),
-    PROFILE("Профіль", Icons.Outlined.Person),
+@Serializable object HomeGraph
+@Serializable object Home
+@Serializable object Schedule
+@Serializable object Settings
+@Serializable object Profile
+
+enum class AppTab(val route: Any,val label: String, val icon: ImageVector) {
+    HOME(HomeGraph,"Головна", Icons.Outlined.Home),
+    SCHEDULE(Schedule,"Розклад", Icons.Outlined.CalendarMonth),
+    SETTINGS(Settings,"Опції", Icons.Outlined.Settings),
+    PROFILE(Profile,"Профіль", Icons.Outlined.Person),
 }
 
 @Composable
 fun AppTabView(
-    selectedTab: AppTab,
+    currentDestination: NavDestination?,
     onTabSelected: (AppTab) -> Unit
 ) {
     NavigationBar {
         AppTab.entries.forEach { tab ->
+            val selected = currentDestination?.hasRoute(tab.route::class) == true
             NavigationBarItem(
-                selected = tab == selectedTab,
+                selected = selected,
                 onClick = {onTabSelected(tab)},
                 icon = { androidx.compose.material3.Icon(tab.icon, contentDescription = tab.label)},
                 label = {Text(text = tab.label, softWrap = false, style = MaterialTheme.typography.labelSmall)}
