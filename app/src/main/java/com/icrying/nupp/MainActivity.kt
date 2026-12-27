@@ -22,7 +22,7 @@ import com.icrying.nupp.model.MainViewModel
 import com.icrying.nupp.ui.login.LoginRoute
 import com.icrying.nupp.ui.navigation.AppTab
 import com.icrying.nupp.ui.navigation.AppTabView
-import com.icrying.nupp.ui.schedule.ScheduleScreen
+import com.icrying.nupp.ui.schedule.ScheduleRoute
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -81,7 +81,7 @@ fun MainScreen(
         Box(modifier = Modifier.padding(innerPadding)) {
             when (selectedTab) {
                 //AppTab.HOME -> HomeScreen()
-                AppTab.SCHEDULE -> ScheduleScreen()
+                AppTab.SCHEDULE -> ScheduleRoute()
                 else -> Unit
             }
         }
