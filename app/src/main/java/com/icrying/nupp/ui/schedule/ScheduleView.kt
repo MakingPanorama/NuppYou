@@ -42,15 +42,16 @@ import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun ScheduleRoute(
-    mainView: MainViewModel = viewModel()
+    mainView: MainViewModel = viewModel(),
+    reselectTrigger: Int
 ) {
     val state by mainView.uiState.collectAsStateWithLifecycle()
     val today = LocalDate.now(ZoneId.of("Europe/Kyiv"))
 
     return ScheduleScreen(
         uiState = state,
-        scrollToCurrentDayEvent = mainView.scrollToCurrentDayEvent,
         onDateClicked = mainView::onDateClicked,
+        scheduleReselect = reselectTrigger,
         loadDays = mainView::loadMoreOrLessDays,
         onRefresh = {
             mainView.refreshSchedule(
@@ -65,7 +66,7 @@ fun ScheduleRoute(
 @Composable
 fun ScheduleScreen(
     uiState: ScheduleUiState,
-    scrollToCurrentDayEvent: SharedFlow<Unit>,
+    scheduleReselect: Int,
     onDateClicked: (DayItem) -> Unit,
     loadDays: (LoadDirection) -> Unit,
     onRefresh: () -> Unit,
@@ -89,16 +90,11 @@ fun ScheduleScreen(
     )
     val pullState = rememberPullToRefreshState()
 
-    DisposableEffect(Unit) {
-        onDispose {
-            //mainView.clearDays()
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        scrollToCurrentDayEvent.collect {
-            val targetIndex = uiState.days.indexOfFirst { it.date == uiState.selectedDay }
-            if (targetIndex == -1) return@collect
+    LaunchedEffect(scheduleReselect) {
+        if (scheduleReselect > 0 ) {
+            val today = LocalDate.now(ZoneId.of("Europe/Kyiv"))
+            val targetIndex = uiState.days.indexOfFirst { it.date == today }
+            if (targetIndex == -1) return@LaunchedEffect
 
             pagerState.scrollToPage(targetIndex)
         }
