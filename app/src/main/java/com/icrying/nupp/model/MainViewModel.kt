@@ -29,25 +29,9 @@ class MainViewModel(
     private val _uiState = MutableStateFlow(createInitialUiState())
     private val _scrollToCurrentDayEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    val scrollToCurrentDayEvent = _scrollToCurrentDayEvent.asSharedFlow()
-    val selectedTab: StateFlow<AppTab> = _selectedTab.asStateFlow()
     val uiState: StateFlow<ScheduleUiState> = _uiState.asStateFlow()
 
     val profileStorage = NetworkModule.profileStorage.profileFlow
-    fun onTabClicked(tab: AppTab) {
-        if (tab == AppTab.SCHEDULE) {
-            val currentDay = LocalDate.now(ZoneId.of("Europe/Kyiv"))
-            if (_selectedTab.value == AppTab.SCHEDULE) {
-                _uiState.update { current -> current.copy(selectedDay = currentDay) }
-                _scrollToCurrentDayEvent.tryEmit(Unit)
-            } else {
-                loadFromCache()
-                _uiState.update {current -> current.copy(selectedDay = currentDay)}
-            }
-        }
-
-        _selectedTab.value = tab
-    }
 
     init {
         loadFromCache()
