@@ -192,7 +192,7 @@ interface StudentApi {
      * Запит на інформацію про загальну успішність протягом всього часу.
      */
     @POST("additonal/exam/overall-perfomance")
-    suspend fun getOverallPerfomance(): List<OverallPerformanceDto>
+    suspend fun getOverallPerformance(): OverallPerformanceDto
 
     //@POST("additonal/exam/session")
     //suspend fun get
