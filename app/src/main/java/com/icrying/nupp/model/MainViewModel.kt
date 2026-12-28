@@ -8,9 +8,7 @@ import com.icrying.nupp.communication.ScheduleApi
 import com.icrying.nupp.communication.ScheduleDayDto
 import com.icrying.nupp.communication.ScheduleRequest
 import com.icrying.nupp.communication.toLessons
-import com.icrying.nupp.ui.navigation.AppTab
 import com.icrying.nupp.ui.schedule.buildDay
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,9 +22,7 @@ enum class LoadDirection { NEXT, PREVIOUS }
 class MainViewModel(
     private val scheduleApi: ScheduleApi = NetworkModule.scheduleApi
 ) : ViewModel() {
-    private val _selectedTab = MutableStateFlow(AppTab.HOME)
     private val _uiState = MutableStateFlow(createInitialUiState())
-    private val _scrollToCurrentDayEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     val uiState: StateFlow<ScheduleUiState> = _uiState.asStateFlow()
 
@@ -38,7 +34,7 @@ class MainViewModel(
 
     private fun loadFromCache(): Boolean {
         val today = LocalDate.now(ZoneId.of("Europe/Kyiv"))
-        val cached = NetworkModule.scheduleStorage.scheduleFlow.value
+        val cached = NetworkModule.profileStorage.scheduleFlow.value
         if (cached.isNullOrEmpty()) {
             _uiState.update {
                 it.copy(days = buildDay(today.minusDays(14), today.plusDays(14)))
@@ -108,7 +104,7 @@ class MainViewModel(
             try {
                 if (profileStorage.value?.accounts.isNullOrEmpty()) {
                     val data = NetworkModule.studentApi.getUserInfo()
-                    NetworkModule.profileStorage.save(data)
+                    NetworkModule.profileStorage.saveProfile(data)
                 }
                 val studentID = profileStorage.value?.accounts!!.first().id
                 val request = ScheduleRequest(
@@ -123,7 +119,7 @@ class MainViewModel(
                 val grouped = lessons.groupBy { LocalDate.parse(it.date) }
                 Log.d("ScheduleProbs", "LESSONS: $grouped")
 
-                NetworkModule.scheduleStorage.saveDays(
+                NetworkModule.profileStorage.saveDays(
                     grouped.mapKeys { it.key.toString() }
                 )
 
