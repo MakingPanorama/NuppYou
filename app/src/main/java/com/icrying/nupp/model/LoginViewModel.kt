@@ -54,7 +54,7 @@ class LoginViewModel(
                 NetworkModule.tokenManager.saveTokens(response.accessToken)
                 val infoResponse: AccountProfileDto = studentApi.getUserInfo()
                 Log.d("LOGIN", "Account Profile: $infoResponse")
-                NetworkModule.profileStorage.save(infoResponse)
+                NetworkModule.profileStorage.saveProfile(infoResponse)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: HttpException) {
