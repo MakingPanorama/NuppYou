@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
 import kotlinx.serialization.Serializable
 
 @Serializable object HomeGraph
@@ -35,7 +36,9 @@ fun AppTabView(
 ) {
     NavigationBar {
         AppTab.entries.forEach { tab ->
-            val selected = currentDestination?.hasRoute(tab.route::class) == true
+            val selected = currentDestination?.hierarchy?.any { dest ->
+                dest.hasRoute(tab.route::class)
+            } == true
             NavigationBarItem(
                 selected = selected,
                 onClick = {onTabSelected(tab)},
