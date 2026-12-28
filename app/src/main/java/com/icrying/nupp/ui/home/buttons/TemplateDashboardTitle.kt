@@ -7,22 +7,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Alarm
-import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Payments
-import androidx.compose.material.icons.outlined.PermContactCalendar
 import androidx.compose.material.icons.outlined.PersonPin
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.Icon
@@ -35,14 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.nupp.ui.theme.NUPPTheme
-import com.example.nupp.ui.theme.onSuccessContainer
-import com.example.nupp.ui.theme.onWarningContainer
-import com.example.nupp.ui.theme.successContainer
-import com.example.nupp.ui.theme.warningContainer
 
 @Composable
 fun LargeDashboardTitle(
