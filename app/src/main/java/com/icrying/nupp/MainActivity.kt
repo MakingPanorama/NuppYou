@@ -13,7 +13,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -26,13 +25,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHost
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -41,10 +37,15 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navigation
 import com.example.nupp.ui.theme.NUPPTheme
 import com.icrying.nupp.communication.NetworkModule
-import com.icrying.nupp.model.MainViewModel
+import com.icrying.nupp.ui.home.Debts
 import com.icrying.nupp.ui.home.Education
+import com.icrying.nupp.ui.home.EducationGraph
+import com.icrying.nupp.ui.home.EducationScreen
 import com.icrying.nupp.ui.home.HomeScreen
+import com.icrying.nupp.ui.home.MidSessionControl
+import com.icrying.nupp.ui.home.Perfomance
 import com.icrying.nupp.ui.home.Teachers
+import com.icrying.nupp.ui.home.education.PerformanceRoute
 import com.icrying.nupp.ui.login.LoginRoute
 import com.icrying.nupp.ui.navigation.AppTab
 import com.icrying.nupp.ui.navigation.AppTabView
@@ -186,6 +187,25 @@ fun MainScreen(
                         onNavigateToEducation = { navController.navigate(Education) }
                     )
                 }
+
+                navigation<EducationGraph>(startDestination = Education) {
+                    composable<Education> { EducationScreen(
+                        onPerformanceClick = { navController.navigate(Perfomance) },
+                        onDebtsClick = {navController.navigate(Debts)},
+                        onMidSessionClick = {navController.navigate(MidSessionControl)},
+                        onBack = {navController.popBackStack()}
+                    ) }
+                    composable<Perfomance> {
+                        PerformanceRoute(
+                            onBack = {navController.popBackStack()}
+                        )
+                    }
+                    composable<MidSessionControl> {  }
+                    composable<Debts> {  }
+
+                }
+
+                composable<Teachers> {}
             }
             composable<Schedule> {
                 ScheduleRoute(reselectTrigger = scheduleTrigger)
