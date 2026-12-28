@@ -14,12 +14,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -34,7 +32,6 @@ import com.icrying.nupp.model.LoadDirection
 import com.icrying.nupp.model.MainViewModel
 import com.icrying.nupp.model.ScheduleUiState
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.SharedFlow
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
