@@ -5,7 +5,7 @@ import com.icrying.nupp.communication.auth.AuthInterceptor
 import com.icrying.nupp.communication.auth.StudentApi
 import com.icrying.nupp.communication.auth.TokenManager
 import com.icrying.nupp.communication.storage.ProfileStorage
-import com.icrying.nupp.communication.storage.ScheduleStorage
+//import com.icrying.nupp.communication.storage.ScheduleStorage
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -19,7 +19,7 @@ object NetworkModule {
 
     lateinit var tokenManager: TokenManager
     lateinit var profileStorage: ProfileStorage
-    lateinit var scheduleStorage: ScheduleStorage
+    //lateinit var scheduleStorage: ScheduleStorage
     fun init(context: Context) {
         if (!::tokenManager.isInitialized) {
             val prefs =
@@ -29,9 +29,9 @@ object NetworkModule {
         if (!::profileStorage.isInitialized) {
             profileStorage = ProfileStorage(context)
         }
-        if (!::scheduleStorage.isInitialized) {
+        /*if (!::scheduleStorage.isInitialized) {
             scheduleStorage = ScheduleStorage(context)
-        }
+        } */
 
     }
 
