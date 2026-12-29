@@ -1,4 +1,4 @@
-package com.icrying.nupp.ui.home.education
+package com.icrying.nupp.ui.home.education.perfomance
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
@@ -23,10 +23,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.icrying.nupp.model.education.PerformanceState
 import com.icrying.nupp.model.education.PerformanceViewModel
 import com.icrying.nupp.ui.home.buttons.BackTopBar
-import com.icrying.nupp.ui.home.education.perfomance.SessionExpandableButton
-import com.icrying.nupp.ui.home.education.perfomance.SessionStatistics
-import com.icrying.nupp.ui.home.education.perfomance.SessionStrip
-import com.icrying.nupp.ui.home.education.perfomance.scoreToColor
 
 @Composable
 fun PerformanceRoute(
