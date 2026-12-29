@@ -63,10 +63,11 @@ class ProfileStorage(context: Context) {
 
         // Залишаємо максимум 1 місяць назад (за бажанням додай і верхню межу plusDays(30))
         val minDate = LocalDate.now().minusDays(30)
+        val maxDate = LocalDate.now().plusDays(30)
         val trimmed = current.filterKeys { dateStr ->
             val date =
                 runCatching { LocalDate.parse(dateStr) }.getOrNull() ?: return@filterKeys false
-            !date.isBefore(minDate) && !date.isAfter(minDate.plusDays(60))
+            !date.isBefore(minDate) && !date.isAfter(maxDate)
         }
             .toList()
             .sortedBy { it.first }
