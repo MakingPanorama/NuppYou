@@ -248,7 +248,7 @@ fun PlanScreen(
                                                                 horizontalArrangement = Arrangement.SpaceBetween
                                                             ) {
                                                                 Text(
-                                                                    text = teacher.fullName,
+                                                                    text = teacher.fullName ?: "Невідомо",
                                                                     style = MaterialTheme.typography.bodyMedium,
                                                                     modifier = Modifier.weight(1f)
                                                                 )
