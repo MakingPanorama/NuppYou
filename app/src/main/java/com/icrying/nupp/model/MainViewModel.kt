@@ -39,6 +39,7 @@ class MainViewModel(
             _uiState.update {
                 it.copy(days = buildDay(today.minusDays(14), today.plusDays(14)))
             }
+            refreshSchedule(merge = true)
             return false
         }
         val mapped = cached.mapKeys { LocalDate.parse(it.key) }
