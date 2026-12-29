@@ -13,12 +13,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBox
 import androidx.compose.material.icons.outlined.PersonSearch
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButtonDefaults.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -34,7 +32,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.icrying.nupp.communication.auth.AttestationType
 import com.icrying.nupp.model.education.IndividualPlanViewModel
 import com.icrying.nupp.model.education.IndividualState
 import com.icrying.nupp.ui.home.buttons.BackTopBar
@@ -44,14 +41,16 @@ import com.icrying.nupp.ui.home.education.perfomance.SessionStrip
 @Composable
 fun PlanRoute(
     individualView: IndividualPlanViewModel = viewModel(),
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val state by individualView.individualState.collectAsStateWithLifecycle()
     PlanScreen(
         state = state,
         onSemesterClick = individualView::onSemesterClick,
         onBack = onBack,
-        onRefresh = individualView::fetchIndividualPlan
+        onRefresh = individualView::fetchIndividualPlan,
+        modifier = modifier
     )
 }
 
@@ -61,10 +60,12 @@ fun PlanScreen(
     onSemesterClick: (Int) -> Unit,
     onBack: () -> Unit,
     onTeacherClick: (() -> Unit)? = null,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    modifier: Modifier
 ) {
     Scaffold(
-        topBar = { BackTopBar(title = "Індивідуальний план", onBack = onBack) }
+        topBar = { BackTopBar(title = "Індивідуальний план", onBack = onBack) },
+        modifier = modifier
     ) { innerPadding ->
         val semesters = state.semesters.orEmpty()
         //val semesterIndex = semesters.indexOfFirst { it.overallSemester == state.selectedSemesters }
