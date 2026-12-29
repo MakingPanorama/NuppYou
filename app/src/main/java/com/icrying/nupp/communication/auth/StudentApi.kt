@@ -86,8 +86,11 @@ data class DisciplineDto(
 
 @Serializable
 data class TeacherDto(
-    val id: Int? = 0,
-    @SerialName("name") val fullName: String
+    val id: Int? = null,
+    @SerialName("name") val fullName: String? = null,
+    val firstName: String? = null,
+    val lastName: String? = null,
+    val secondName: String? = null
 )
 
 @Serializable
@@ -141,6 +144,26 @@ enum class AttestationType(val displayName: String, val containerColor: Color, v
 }
 
 @Serializable
+data class MidSessionDto(
+    val data: List<MidSessionDisciplineDto>
+)
+
+@Serializable
+data class MidSessionDisciplineDto(
+    val discipline: String,
+    val type: Int,
+    val marks: List<MarksDto>
+)
+
+@Serializable
+data class MarksDto(
+    val index: Int,
+    val mark: Int,
+    val teacher: TeacherDto,
+    val issetMarks: Boolean
+)
+
+@Serializable
 data class LoginRequest(
     val username: String,
     val password: String,
@@ -156,6 +179,12 @@ data class IndividualPlanRequest(
     val semester: Int,
     val semesterId: Int
 )
+
+@Serializable
+data class MidSessionRequest(
+    val semester: Int
+)
+
 
 @Serializable
 data class AuthResponse(
@@ -208,6 +237,8 @@ interface StudentApi {
     @POST("additional/exam/overall-performance")
     suspend fun getOverallPerformance(): OverallPerformanceDto
 
-    //@POST("additonal/exam/session")
-    //suspend fun get
+    @POST("additonal/exam/session")
+    suspend fun getMidSessionMarks(
+        @Body request: MidSessionRequest
+    ): MidSessionDto
 }
