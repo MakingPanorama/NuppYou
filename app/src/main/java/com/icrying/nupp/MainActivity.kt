@@ -42,6 +42,7 @@ import com.icrying.nupp.ui.home.Education
 import com.icrying.nupp.ui.home.EducationGraph
 import com.icrying.nupp.ui.home.EducationScreen
 import com.icrying.nupp.ui.home.HomeScreen
+import com.icrying.nupp.ui.home.IndividualPlan
 import com.icrying.nupp.ui.home.MidSessionControl
 import com.icrying.nupp.ui.home.Perfomance
 import com.icrying.nupp.ui.home.Teachers
@@ -193,6 +194,7 @@ fun MainScreen(
                         onPerformanceClick = { navController.navigate(Perfomance) },
                         onDebtsClick = {navController.navigate(Debts)},
                         onMidSessionClick = {navController.navigate(MidSessionControl)},
+                        onIndividualClick = {navController.navigate(IndividualPlan)},
                         onBack = {navController.popBackStack()}
                     ) }
                     composable<Perfomance> {
@@ -200,6 +202,7 @@ fun MainScreen(
                             onBack = {navController.popBackStack()}
                         )
                     }
+                    composable<IndividualPlan> {}
                     composable<MidSessionControl> {  }
                     composable<Debts> {  }
 
