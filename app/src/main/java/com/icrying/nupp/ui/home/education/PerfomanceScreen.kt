@@ -8,8 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Done
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -22,15 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.icrying.nupp.model.education.PerformanceViewModel
 import com.icrying.nupp.model.education.PerformanceState
+import com.icrying.nupp.model.education.PerformanceViewModel
 import com.icrying.nupp.ui.home.buttons.BackTopBar
-import com.icrying.nupp.ui.home.buttons.TemplateExpandableButton
 import com.icrying.nupp.ui.home.education.perfomance.SessionExpandableButton
 import com.icrying.nupp.ui.home.education.perfomance.SessionStatistics
 import com.icrying.nupp.ui.home.education.perfomance.SessionStrip
 import com.icrying.nupp.ui.home.education.perfomance.scoreToColor
-import kotlin.collections.orEmpty
 
 @Composable
 fun PerformanceRoute(

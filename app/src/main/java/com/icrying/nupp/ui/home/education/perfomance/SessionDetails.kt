@@ -32,11 +32,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.ColorUtils
 import com.icrying.nupp.communication.auth.DisciplinePerformanceDto
 import com.icrying.nupp.communication.auth.StatisticsPerformanceDto
-import androidx.compose.ui.graphics.Color
-import androidx.core.graphics.ColorUtils
 import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.roundToInt
