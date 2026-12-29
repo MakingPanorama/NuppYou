@@ -56,6 +56,7 @@ import com.icrying.nupp.ui.home.MidSessionControl
 import com.icrying.nupp.ui.home.Performance
 import com.icrying.nupp.ui.home.Teachers
 import com.icrying.nupp.ui.home.education.individual.PlanRoute
+import com.icrying.nupp.ui.home.education.midsession.MidSessionRoute
 import com.icrying.nupp.ui.home.education.perfomance.PerformanceRoute
 import com.icrying.nupp.ui.login.LoginRoute
 import com.icrying.nupp.ui.navigation.AppTab
@@ -225,7 +226,11 @@ fun MainScreen(
                     composable<IndividualPlan> { PlanRoute(
                         onBack = {navController.popBackStack()})
                     }
-                    composable<MidSessionControl> {  }
+                    composable<MidSessionControl> {
+                        MidSessionRoute(
+                            onBack = {navController.popBackStack()}
+                        )
+                    }
                     composable<Debts> {  }
 
                 }
