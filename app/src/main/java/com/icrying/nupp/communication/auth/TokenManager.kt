@@ -76,7 +76,7 @@ class TokenManager(private val prefs: SharedPreferences) {
     fun saveTokens(accessToken: String, refreshToken: String? = null) {
         val encryptToken = CryptoManager.encrypt(accessToken)
         cachedAccessToken = accessToken
-        _accessTokenFlow.update { encryptToken }
+        _accessTokenFlow.update { accessToken }
         prefs.edit {
             putString(KEY_ACCESS_TOKEN, encryptToken)
             .apply {

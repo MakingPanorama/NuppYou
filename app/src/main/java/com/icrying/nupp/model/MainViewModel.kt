@@ -119,7 +119,7 @@ class MainViewModel(
                 val grouped = lessons.groupBy { LocalDate.parse(it.date) }
                 Log.d("ScheduleProbs", "LESSONS: $grouped")
 
-                NetworkModule.profileStorage.saveSchedule(
+                NetworkModule.profileStorage.saveDays(
                     grouped.mapKeys { it.key.toString() }
                 )
 
