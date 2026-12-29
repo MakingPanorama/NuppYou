@@ -1,29 +1,38 @@
 package com.icrying.nupp
 
 import android.os.Bundle
+import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -57,6 +66,7 @@ import com.icrying.nupp.ui.navigation.Profile
 import com.icrying.nupp.ui.navigation.Schedule
 import com.icrying.nupp.ui.navigation.Settings
 import com.icrying.nupp.ui.schedule.ScheduleRoute
+import kotlinx.coroutines.CancellationException
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -181,6 +191,15 @@ fun MainScreen(
                     fadeOut(animationSpec = tween(220))
                 }
             },
+            popEnterTransition = {
+                scaleIn(initialScale = 0.95f) + fadeIn(initialAlpha = 0.7f)
+            },
+            popExitTransition = {
+                scaleOut(
+                    targetScale = 0.85f,
+                    transformOrigin = TransformOrigin(pivotFractionX = 1f, pivotFractionY = 0.5f)
+                ) + fadeOut()
+            }
         ) {
             navigation<HomeGraph>(startDestination = Home) {
                 composable<Home> {
@@ -204,8 +223,8 @@ fun MainScreen(
                         )
                     }
                     composable<IndividualPlan> { PlanRoute(
-                        onBack = {navController.popBackStack()}
-                    ) }
+                        onBack = {navController.popBackStack()})
+                    }
                     composable<MidSessionControl> {  }
                     composable<Debts> {  }
 
@@ -222,6 +241,42 @@ fun MainScreen(
             composable<Profile> {}
         }
     }
+}
+
+@Composable
+fun PredictiveBackContainer(
+    onBack: () -> Unit,
+    content: @Composable (Modifier) -> Unit
+) {
+    var progress by remember { mutableFloatStateOf(0f) }
+    var swipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
+
+    PredictiveBackHandler { backEvent ->
+        try {
+            backEvent.collect { event ->
+                progress = event.progress
+                swipeEdge = event.swipeEdge
+            }
+            onBack()
+        } catch (e: CancellationException) {
+            progress = 0f
+            throw e
+        }
+    }
+
+    val animatedModifier: Modifier = Modifier.graphicsLayer {
+        val scale = 1f - (progress * 0.15f)
+        scaleX = scale
+        scaleY = scale
+
+        val pivotX = if (swipeEdge == BackEventCompat.EDGE_LEFT) 1f else 0f
+        transformOrigin = TransformOrigin(pivotFractionX = pivotX, pivotFractionY = 0.5f)
+
+        shape = RoundedCornerShape((progress * 24).dp)
+        clip = progress > 0f
+    }
+
+    content(animatedModifier)
 }
 
 private fun NavDestination?.tabIndex(): Int {
