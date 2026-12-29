@@ -5,7 +5,6 @@ import com.icrying.nupp.communication.auth.AuthInterceptor
 import com.icrying.nupp.communication.auth.StudentApi
 import com.icrying.nupp.communication.auth.TokenManager
 import com.icrying.nupp.communication.storage.ProfileStorage
-//import com.icrying.nupp.communication.storage.ScheduleStorage
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
