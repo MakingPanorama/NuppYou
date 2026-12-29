@@ -17,6 +17,7 @@ data class PerformanceState(
     val isLoading: Boolean = false,
     val overallPerformanceDto: OverallPerformanceDto? = null,
     val semesterList: List<SemesterDto>? = null,
+    val selectedSemester: Int = -1,
     val errorMessage: String? = null
 )
 
@@ -26,6 +27,10 @@ class PerformanceViewModel(
     private val _performanceState: MutableStateFlow<PerformanceState> = MutableStateFlow(PerformanceState())
     val performanceState = _performanceState.asStateFlow()
 
+    init {
+        fetchOverallPerformance()
+    }
+
     fun fetchOverallPerformance() {
         if (_performanceState.value.isLoading) return
 
@@ -34,8 +39,7 @@ class PerformanceViewModel(
             try {
                 val overallPerformance = studentApi.getOverallPerformance()
                 val semesterList = studentApi.getSemesterList()
-                _performanceState.update { it.copy(semesterList = semesterList, overallPerformanceDto = overallPerformance) }
-
+                _performanceState.update { it.copy(semesterList = semesterList, overallPerformanceDto = overallPerformance, selectedSemester = semesterList.last().overallSemester) }
                 Log.d("PerformanceDebug", "Successfully loaded data: $overallPerformance")
                 Log.d("PerformanceDebug", "Received semesters data: $semesterList")
             } catch (e: CancellationException) {
@@ -45,6 +49,12 @@ class PerformanceViewModel(
             } finally {
                 _performanceState.update { it.copy(isLoading = false) }
             }
+        }
+    }
+
+    fun onSemesterClick(semesterNumber: Int) {
+        if (semesterNumber != _performanceState.value.selectedSemester) {
+            _performanceState.update { it.copy(selectedSemester = semesterNumber) }
         }
     }
 }
