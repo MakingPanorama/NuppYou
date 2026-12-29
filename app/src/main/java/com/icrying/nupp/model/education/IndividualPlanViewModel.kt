@@ -148,9 +148,7 @@ class IndividualPlanViewModel(
     fun onSemesterClick(semesterNumber: Int) {
         if (semesterNumber != _individualState.value.selectedSemesters) {
             _individualState.update { it.copy(selectedSemesters = semesterNumber) }
-            if (isExpired || !loadFromCache()) {
-                fetchIndividualById()
-            }
+            fetchIndividualById()
         }
     }
 }
