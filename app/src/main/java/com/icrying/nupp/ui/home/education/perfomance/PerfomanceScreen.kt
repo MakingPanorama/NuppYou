@@ -103,7 +103,6 @@ fun PerformanceScreen(
                     )
 
 
-
                     LaunchedEffect(performanceState.selectedSemester, semesters) {
                         val targetIndex = semesters.indexOfFirst {
                             it.overallSemester == performanceState.selectedSemester
@@ -156,8 +155,8 @@ fun PerformanceScreen(
                                     mark = discipline,
                                     badgeText = discipline.scoreEcts,
                                     badgeColor = scoreToColor(
-                                        discipline.score100,
-                                        isSystemInDarkTheme()
+                                        score = discipline.score100,
+                                        isDark = isSystemInDarkTheme()
                                     ),
                                     badgeColorText = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
