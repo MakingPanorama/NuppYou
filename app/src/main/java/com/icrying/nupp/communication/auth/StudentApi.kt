@@ -84,8 +84,8 @@ data class DisciplineDto(
 @Serializable
 data class OverallPerformanceDto(
     val marks: List<DisciplinePerformanceDto>,
-    val statistics: StatisticsPerfomance,
-    @SerialName("semester_statistics") val semesterStatistics: List<StatisticsPerfomance>
+    val statistics: StatisticsPerformanceDto,
+    @SerialName("semester_statistics") val semesterStatistics: List<StatisticsPerformanceDto>
 )
 
 @Serializable
@@ -96,13 +96,13 @@ data class DisciplinePerformanceDto(
     val color: String,
     @SerialName("bal5") val score5: Int,
     @SerialName("bal100") val score100: Int,
-    @SerialName("ballEcts") val scoreEcts: Int,
+    @SerialName("ballEcts") val scoreEcts: String,
     val date: String,
     val semesterNumber: Int
 )
 
 @Serializable
-data class StatisticsPerfomance(
+data class StatisticsPerformanceDto(
     @SerialName("number") val overallSemester: Int? = null,
     val count: Int,
     @SerialName("value") val averageScore: Double,
@@ -191,7 +191,7 @@ interface StudentApi {
     /**
      * Запит на інформацію про загальну успішність протягом всього часу.
      */
-    @POST("additonal/exam/overall-perfomance")
+    @POST("additional/exam/overall-performance")
     suspend fun getOverallPerformance(): OverallPerformanceDto
 
     //@POST("additonal/exam/session")
