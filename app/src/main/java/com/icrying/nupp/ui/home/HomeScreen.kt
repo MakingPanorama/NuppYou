@@ -20,7 +20,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable object EducationGraph
 @Serializable object Education
-@Serializable object Perfomance
+@Serializable object Performance
 @Serializable object IndividualPlan
 @Serializable object MidSessionControl
 @Serializable object Debts
