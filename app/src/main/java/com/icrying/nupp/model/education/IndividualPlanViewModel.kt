@@ -16,9 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
-import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
-import kotlin.to
 
 data class IndividualState(
     val isLoading: Boolean = false,
