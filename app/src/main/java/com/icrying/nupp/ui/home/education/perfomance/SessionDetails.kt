@@ -75,7 +75,7 @@ fun SessionStatistics(
                 )
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = scoreToColor((sessionStatistic.averageScore / sessionStatistic.count).roundToInt(), isSystemInDarkTheme()),
+                    color = scoreToColor(score = (sessionStatistic.averageScore / sessionStatistic.count).roundToInt(), isDark =isSystemInDarkTheme()),
                     modifier = Modifier.padding(6.dp)
                 ) {
                     Text(
@@ -136,14 +136,25 @@ fun SessionStatistics(
     }
 }
 
-fun scoreToColor(score: Int, isDark: Boolean): Color {
-    val hue = when {
-        score >= 90 -> 130f
-        score >= 82 -> 85f
-        score >= 74 -> 50f
-        score >= 64 -> 25f
-        score >= 60 -> 10f
-        else -> 0f
+fun scoreToColor(ball100: Boolean? = true, score: Int, isDark: Boolean): Color {
+    var hue: Float = 130f
+    if (ball100 == true) {
+        hue = when {
+            score >= 90 -> 130f
+            score >= 82 -> 85f
+            score >= 74 -> 50f
+            score >= 64 -> 25f
+            score >= 60 -> 10f
+            else -> 0f
+        }
+    } else {
+        hue = when (score) {
+            5 -> 130f
+            4 -> 85f
+            3 -> 50f
+            2 -> 25f
+            else -> 0f
+        }
     }
 
     val hsl = if (isDark) {
