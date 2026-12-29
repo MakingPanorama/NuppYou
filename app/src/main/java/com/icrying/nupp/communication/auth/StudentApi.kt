@@ -1,5 +1,6 @@
 package com.icrying.nupp.communication.auth
 
+import androidx.compose.ui.graphics.Color
 import com.icrying.nupp.communication.LocalDateRuSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -73,12 +74,20 @@ data class DisciplineDto(
     val group: String? = null,
     val hours: Int,
     val credit: Int,
-    @SerialName("type1") val lectionTime: Int,
-    @SerialName("type2") val practiceTime: Int,
-    @SerialName("type3") val seminarTime: Int,
-    @SerialName("type4") val laboratoryTime: Int,
+    @SerialName("type1") val lectionTime: Int? = null,
+    @SerialName("type2") val practiceTime: Int? = null,
+    @SerialName("type3") val seminarTime: Int? = null,
+    @SerialName("type4") val laboratoryTime: Int? = null,
     val control: List<AttestationType>,
+    val teachers: List<String>? = emptyList(),
+    @SerialName("teacher_models") val teacherModels: List<TeacherDto>? = emptyList()
 
+)
+
+@Serializable
+data class TeacherDto(
+    val id: Int? = 0,
+    @SerialName("name") val fullName: String
 )
 
 @Serializable
@@ -117,13 +126,18 @@ data class StatisticsPerformanceDto(
 
 // Helper
 @Serializable
-enum class AttestationType(val displayName: String) {
+enum class AttestationType(val displayName: String, val containerColor: Color, val contentColor: Color? = null) {
     @SerialName("Екзамен")
-    EXAM("Екзамен"),
+    EXAM(
+        "Екзамен",
+        containerColor = Color(0xFF7CB342)
+    ),
     @SerialName("Диф.залік")
-    DIFF_CREDIT("Диф.залік"),
+    DIFF_CREDIT("Диф.залік", containerColor = Color(0xFF8A3D02)),
     @SerialName("Курсова робота")
-    COURSEWORK("Курсова робота")
+    COURSEWORK("Курсова робота", Color(0xFF42A5F5)),
+    @SerialName("РГР")
+    RGR("РГР", Color(0xFFEF9A5F))
 }
 
 @Serializable
