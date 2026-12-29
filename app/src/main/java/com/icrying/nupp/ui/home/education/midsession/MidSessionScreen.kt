@@ -41,7 +41,8 @@ import com.icrying.nupp.ui.home.education.perfomance.scoreToColor
 @Composable
 fun MidSessionRoute(
     midSessionView: MidSessionViewModel = viewModel(),
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onTeacherClick: (Int?) -> Unit
 ) {
     val state by midSessionView.midSessionState.collectAsStateWithLifecycle()
     MidSessionScreen(
@@ -49,7 +50,8 @@ fun MidSessionRoute(
         modifier = Modifier,
         onBack = onBack,
         onSemesterClick = midSessionView::onSemesterClick,
-        onRefresh = midSessionView::fetchMidSessionControlBySemester
+        onRefresh = midSessionView::fetchMidSessionControlBySemester,
+        onTeacherClick = onTeacherClick
     )
 }
 
@@ -59,7 +61,8 @@ fun MidSessionScreen(
     state: MidSessionState,
     onBack: () -> Unit,
     onSemesterClick: (Int) -> Unit,
-    onRefresh: (Boolean) -> Unit
+    onRefresh: (Boolean) -> Unit,
+    onTeacherClick: (Int?) -> Unit,
 ) {
     Scaffold(
         topBar = { BackTopBar(title = "Міжсесійний контроль", onBack = onBack) }
@@ -169,7 +172,7 @@ fun MidSessionScreen(
                                                     text = "Викладачі: "
                                                 )
                                                 Surface(
-                                                    onClick = {},
+                                                    onClick = {onTeacherClick(mark.teacher.id)},
                                                     shape = RoundedCornerShape(12.dp),
                                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                     modifier = Modifier.fillMaxWidth()

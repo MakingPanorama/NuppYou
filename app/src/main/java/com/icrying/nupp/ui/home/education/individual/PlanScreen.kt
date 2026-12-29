@@ -42,6 +42,7 @@ import com.icrying.nupp.ui.home.education.perfomance.SessionStrip
 fun PlanRoute(
     individualView: IndividualPlanViewModel = viewModel(),
     onBack: () -> Unit,
+    onTeacherClick: (Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by individualView.individualState.collectAsStateWithLifecycle()
@@ -50,6 +51,7 @@ fun PlanRoute(
         onSemesterClick = individualView::onSemesterClick,
         onBack = onBack,
         onRefresh = individualView::fetchIndividualPlan,
+        onTeacherClick = onTeacherClick,
         modifier = modifier
     )
 }
@@ -59,7 +61,7 @@ fun PlanScreen(
     state: IndividualState,
     onSemesterClick: (Int) -> Unit,
     onBack: () -> Unit,
-    onTeacherClick: (() -> Unit)? = null,
+    onTeacherClick: (Int?) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier
 ) {
@@ -234,7 +236,7 @@ fun PlanScreen(
                                                     )
                                                     discipline.teacherModels?.forEach { teacher ->
                                                         Surface(
-                                                            onClick = {},
+                                                            onClick = { onTeacherClick(teacher.id) },
                                                             shape = RoundedCornerShape(12.dp),
                                                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                             modifier = Modifier.fillMaxWidth()
