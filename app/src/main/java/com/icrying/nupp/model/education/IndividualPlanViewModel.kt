@@ -31,7 +31,7 @@ val expireCacheTime = TimeUnit.DAYS.toMillis(7)
 val isExpired = NetworkModule.profileStorage.isCacheExpired(CacheFile.INDIVIDUAL_PLAN, expireCacheTime)
 
 class IndividualPlanViewModel(
-    studentApi: StudentApi = NetworkModule.studentApi
+    private val studentApi: StudentApi = NetworkModule.studentApi
 ): ViewModel() {
     private val _individualState: MutableStateFlow<IndividualState> = MutableStateFlow(IndividualState())
     val individualState = _individualState.asStateFlow()
