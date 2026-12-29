@@ -158,7 +158,7 @@ data class MidSessionDisciplineDto(
 @Serializable
 data class MarksDto(
     val index: Int,
-    val mark: Int,
+    val mark: Int? = null,
     val teacher: TeacherDto,
     val issetMarks: Boolean
 )
@@ -237,7 +237,7 @@ interface StudentApi {
     @POST("additional/exam/overall-performance")
     suspend fun getOverallPerformance(): OverallPerformanceDto
 
-    @POST("additonal/exam/session")
+    @POST("additional/attestation/my-marks")
     suspend fun getMidSessionMarks(
         @Body request: MidSessionRequest
     ): MidSessionDto
