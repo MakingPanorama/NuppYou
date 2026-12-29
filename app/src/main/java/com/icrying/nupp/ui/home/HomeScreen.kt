@@ -57,7 +57,6 @@ fun HomeScreen(
             onClick = onNavigateToEducation,
             modifier = Modifier
                 .weight(1f),
-            badgeText = "61.74",
             subtitle = "Індивідуальний план, оцінки, заборгованості",
         )
         LargeDashboardTitle(
