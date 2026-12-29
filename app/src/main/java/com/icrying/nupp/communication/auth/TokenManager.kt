@@ -70,15 +70,16 @@ object CryptoManager {
 
 class TokenManager(private val prefs: SharedPreferences) {
     @Volatile
-    private var cachedAccessToken: String? = prefs.getString(KEY_ACCESS_TOKEN, null)
+    private var cachedAccessToken: String? = prefs.getString(KEY_ACCESS_TOKEN, null)?.let {
+        CryptoManager.decrypt(it)
+    }
     private val _accessTokenFlow = MutableStateFlow(cachedAccessToken)
     val accessTokenFlow: StateFlow<String?> = _accessTokenFlow.asStateFlow()
     fun saveTokens(accessToken: String, refreshToken: String? = null) {
-        val encryptToken = CryptoManager.encrypt(accessToken)
         cachedAccessToken = accessToken
         _accessTokenFlow.update { accessToken }
         prefs.edit {
-            putString(KEY_ACCESS_TOKEN, encryptToken)
+            putString(KEY_ACCESS_TOKEN, CryptoManager.encrypt(accessToken))
             .apply {
                 if (refreshToken != null) putString(KEY_REFRESH_TOKEN, refreshToken)
             }
@@ -90,6 +91,7 @@ class TokenManager(private val prefs: SharedPreferences) {
             val encrypted = prefs.getString("access_token", null) ?: return null
             cachedAccessToken = CryptoManager.decrypt(encrypted)
         }
+
         return cachedAccessToken
     }
     fun getRefreshToken(): String? = prefs.getString(KEY_REFRESH_TOKEN, null)
