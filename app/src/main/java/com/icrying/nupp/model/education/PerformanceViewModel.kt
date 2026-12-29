@@ -4,7 +4,6 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.icrying.nupp.communication.NetworkModule
-import com.icrying.nupp.communication.auth.DisciplineDto
 import com.icrying.nupp.communication.auth.OverallPerformanceDto
 import com.icrying.nupp.communication.auth.SemesterDto
 import com.icrying.nupp.communication.auth.StudentApi
