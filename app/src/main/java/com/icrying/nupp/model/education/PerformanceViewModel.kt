@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.icrying.nupp.communication.NetworkModule
+import com.icrying.nupp.communication.auth.DisciplineDto
 import com.icrying.nupp.communication.auth.OverallPerformanceDto
 import com.icrying.nupp.communication.auth.SemesterDto
 import com.icrying.nupp.communication.auth.StudentApi
@@ -45,7 +46,8 @@ class PerformanceViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e("PerformanceDebug", "Error while loading data: $e")
+                Log.e("PerformanceDebug", "Error while fetching data: $e")
+                _performanceState.update { it.copy(errorMessage = e.localizedMessage ?: "Невідома помилка") }
             } finally {
                 _performanceState.update { it.copy(isLoading = false) }
             }
