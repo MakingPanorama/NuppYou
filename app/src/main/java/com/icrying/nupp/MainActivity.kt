@@ -44,9 +44,10 @@ import com.icrying.nupp.ui.home.EducationScreen
 import com.icrying.nupp.ui.home.HomeScreen
 import com.icrying.nupp.ui.home.IndividualPlan
 import com.icrying.nupp.ui.home.MidSessionControl
-import com.icrying.nupp.ui.home.Perfomance
+import com.icrying.nupp.ui.home.Performance
 import com.icrying.nupp.ui.home.Teachers
-import com.icrying.nupp.ui.home.education.PerformanceRoute
+import com.icrying.nupp.ui.home.education.individual.PlanRoute
+import com.icrying.nupp.ui.home.education.perfomance.PerformanceRoute
 import com.icrying.nupp.ui.login.LoginRoute
 import com.icrying.nupp.ui.navigation.AppTab
 import com.icrying.nupp.ui.navigation.AppTabView
@@ -191,18 +192,20 @@ fun MainScreen(
 
                 navigation<EducationGraph>(startDestination = Education) {
                     composable<Education> { EducationScreen(
-                        onPerformanceClick = { navController.navigate(Perfomance) },
+                        onPerformanceClick = { navController.navigate(Performance) },
                         onDebtsClick = {navController.navigate(Debts)},
                         onMidSessionClick = {navController.navigate(MidSessionControl)},
                         onIndividualClick = {navController.navigate(IndividualPlan)},
                         onBack = {navController.popBackStack()}
                     ) }
-                    composable<Perfomance> {
+                    composable<Performance> {
                         PerformanceRoute(
                             onBack = {navController.popBackStack()}
                         )
                     }
-                    composable<IndividualPlan> {}
+                    composable<IndividualPlan> { PlanRoute(
+                        onBack = {navController.popBackStack()}
+                    ) }
                     composable<MidSessionControl> {  }
                     composable<Debts> {  }
 
