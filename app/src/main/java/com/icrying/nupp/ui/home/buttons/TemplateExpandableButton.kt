@@ -33,7 +33,8 @@ fun TemplateExpandableButton(
     icon: ImageVector? = null,
     content: (@Composable () -> Unit),
     containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
-    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer
+    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    pill: (@Composable () -> Unit)? = null
 ) {
     var expanded by remember { mutableStateOf(false) }
     val arrowRotation by animateFloatAsState(
@@ -73,6 +74,9 @@ fun TemplateExpandableButton(
                     modifier = Modifier.weight(1f)
                 )
 
+                if (pill != null) {
+                    pill()
+                }
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowDown,
                     contentDescription = if (expanded) "Згорнути" else "Розгорнути",
