@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AmpStories
+import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.StackedBarChart
 import androidx.compose.material3.Scaffold
@@ -20,6 +21,7 @@ import com.icrying.nupp.ui.home.buttons.CompactDashboardTitle
 fun EducationScreen(
     onBack: () -> Unit,
     onPerformanceClick: () -> Unit,
+    onIndividualClick: () -> Unit,
     onMidSessionClick: () -> Unit,
     onDebtsClick: () -> Unit
 ) {
@@ -35,6 +37,11 @@ fun EducationScreen(
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            CompactDashboardTitle(
+                onClick = onIndividualClick,
+                title = "Індивідуальний план",
+                imageVector = Icons.Outlined.CollectionsBookmark
+            )
             CompactDashboardTitle(
                 onClick = onPerformanceClick,
                 title = "Статистика та сесія",
