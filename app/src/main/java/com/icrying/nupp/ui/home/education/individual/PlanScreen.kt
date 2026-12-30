@@ -14,6 +14,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PersonSearch
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -62,7 +63,7 @@ fun PlanScreen(
     onSemesterClick: (Int) -> Unit,
     onBack: () -> Unit,
     onTeacherClick: (Int?) -> Unit,
-    onRefresh: () -> Unit,
+    onRefresh: (Boolean) -> Unit,
     modifier: Modifier
 ) {
     Scaffold(
@@ -70,8 +71,6 @@ fun PlanScreen(
         modifier = modifier
     ) { innerPadding ->
         val semesters = state.semesters.orEmpty()
-        //val semesterIndex = semesters.indexOfFirst { it.overallSemester == state.selectedSemesters }
-        //val individualPlan = state.individualPlan.orEmpty()[semesters[semesterIndex]].orEmpty()
         val initialPage = remember(semesters) {
             semesters
                 .indexOfFirst { it.overallSemester == state.selectedSemesters }
@@ -126,8 +125,8 @@ fun PlanScreen(
                 Text("Немає семестрів")
             } else {
                 PullToRefreshBox(
-                    isRefreshing = state.isLoading,
-                    onRefresh = onRefresh
+                    isRefreshing = state.isRefreshing,
+                    onRefresh = { onRefresh(true) }
                 ) {
                     HorizontalPager(
                         state = pagerState,
@@ -147,27 +146,9 @@ fun PlanScreen(
                                     modifier = Modifier.fillMaxSize(),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text("Очікую дані :3")
+                                    CircularProgressIndicator()
                                 }
                             }
-
-                            /*!state.errorMessage.isNullOrBlank() -> {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("Виникла помилка: ${state.errorMessage}")
-                            }
-                        }
-
-                        !state.warningMessage.isNullOrEmpty() -> {
-                            Box(
-                                modifier = Modifier.fillMaxWidth(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("Попередження: ${state.warningMessage}", textAlign = TextAlign.Center)
-                            }
-                        } */
 
                             else -> {
                                 LazyColumn(
