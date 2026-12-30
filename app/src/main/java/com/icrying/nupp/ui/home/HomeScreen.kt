@@ -24,9 +24,10 @@ import kotlinx.serialization.Serializable
 @Serializable object IndividualPlan
 @Serializable object MidSessionControl
 @Serializable object Debts
+@Serializable object TeachersGraph
 @Serializable
-data class Teachers(val teacherId: Int?)
-
+data class TeacherSchedule(val teacherId: Int?)
+@Serializable object Teachers
 @Composable
 fun HomeRoute(
     homeViewModel: HomeViewModel = viewModel(),
