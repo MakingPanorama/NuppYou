@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit
 
 data class IndividualState(
     val isLoading: Boolean = false,
+    val isRefreshing: Boolean = false,
     val individualPlan: Map<SemesterDto, List<DisciplineDto>>? = emptyMap(),
     val semesters: List<SemesterDto>? = null,
     val selectedSemesters: Int = -1,
@@ -59,11 +60,11 @@ class IndividualPlanViewModel(
         return true
     }
 
-    fun fetchIndividualPlan() {
-        if (_individualState.value.isLoading) return
+    fun fetchIndividualPlan(isRefreshing: Boolean = false) {
+        if (_individualState.value.isLoading || _individualState.value.isRefreshing) return
 
         viewModelScope.launch {
-            _individualState.update { it.copy(isLoading = true) }
+            _individualState.update { it.copy(isLoading = !isRefreshing, isRefreshing = isRefreshing) }
             try {
                 val semesters: List<SemesterDto> = studentApi.getSemesterList()
                     .sortedBy { it.overallSemester }
@@ -92,12 +93,14 @@ class IndividualPlanViewModel(
             } catch (e: HttpException) {
                 _individualState.update { it.copy(errorMessage = e.localizedMessage ?: "Невідома помилка") }
             } finally {
-                _individualState.update { it.copy(isLoading = false) }
+                _individualState.update { it.copy(isLoading = false, isRefreshing = false) }
             }
         }
     }
 
     fun fetchIndividualById() {
+        if (_individualState.value.isLoading || _individualState.value.isRefreshing) return
+
         viewModelScope.launch {
             _individualState.update { it.copy(isLoading = true) }
             try {
@@ -137,7 +140,7 @@ class IndividualPlanViewModel(
                 _individualState.update { it.copy(errorMessage = e.localizedMessage ?: "Невідома помилка", warningMessage = "Завантажено з кешу: ${NetworkModule.profileStorage.getLastCacheDate(
                     CacheFile.INDIVIDUAL_PLAN)}") }
             } finally {
-                _individualState.update { it.copy(isLoading = false) }
+                _individualState.update { it.copy(isLoading = false, isRefreshing = false) }
             }
         }
     }
