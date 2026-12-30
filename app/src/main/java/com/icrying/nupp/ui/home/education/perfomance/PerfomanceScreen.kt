@@ -1,6 +1,7 @@
 package com.icrying.nupp.ui.home.education.perfomance
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -8,9 +9,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +37,7 @@ fun PerformanceRoute(
         performanceState = state,
         onBack = onBack,
         onSemesterClick = performanceViewModel::onSemesterClick,
+        onRefresh = performanceViewModel::fetchOverallPerformance
     )
 }
 
@@ -42,6 +46,7 @@ fun PerformanceScreen(
     performanceState: PerformanceState,
     onBack: () -> Unit,
     onSemesterClick: (Int) -> Unit,
+    onRefresh: () -> Unit
 ) {
     val marks = performanceState.overallPerformanceDto?.marks.orEmpty()
     val semesters = remember(performanceState.semesterList, marks) {
@@ -78,88 +83,107 @@ fun PerformanceScreen(
         topBar = {
             BackTopBar("Успішність", onBack = onBack)
         }
-    ) {innerPadding ->
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .padding(innerPadding)
                 .padding(14.dp)
         ) {
-            when {
-                performanceState.isLoading -> {
-                    Text("Очікую дані :3")
+
+            val initialPage = remember(semesters) {
+                semesters
+                    .indexOfFirst { it.overallSemester == performanceState.selectedSemester }
+                    .coerceAtLeast(0)
+            }
+            val pagerState = rememberPagerState(
+                initialPage = initialPage,
+                pageCount = { semesters.size }
+            )
+
+
+            LaunchedEffect(performanceState.selectedSemester, semesters) {
+                val targetIndex = semesters.indexOfFirst {
+                    it.overallSemester == performanceState.selectedSemester
                 }
-                semesters.isEmpty() -> {
-                    Text("Не вдалося завантажити дані :(")
+                if (targetIndex != -1 && pagerState.currentPage != targetIndex && !pagerState.isScrollInProgress) {
+                    pagerState.animateScrollToPage(targetIndex)
                 }
-                else -> {
-                    val initialPage = remember(semesters) {
-                        semesters
-                            .indexOfFirst { it.overallSemester == performanceState.selectedSemester }
-                            .coerceAtLeast(0)
+            }
+
+            LaunchedEffect(pagerState.settledPage, semesters, pagerState.isScrollInProgress) {
+                if (!pagerState.isScrollInProgress) {
+                    val semesterAtPage =
+                        semesters.getOrNull(pagerState.settledPage)?.overallSemester
+                    if (semesterAtPage != null && semesterAtPage != performanceState.selectedSemester) {
+                        onSemesterClick(semesterAtPage)
                     }
-                    val pagerState = rememberPagerState(
-                        initialPage = initialPage,
-                        pageCount = { semesters.size }
-                    )
+                }
+            }
 
+            SessionStrip(
+                semesters = semesters,
+                onClick = onSemesterClick,
+                selectedSemester = performanceState.selectedSemester
+            )
 
-                    LaunchedEffect(performanceState.selectedSemester, semesters) {
-                        val targetIndex = semesters.indexOfFirst {
-                            it.overallSemester == performanceState.selectedSemester
-                        }
-                        if (targetIndex != -1 && pagerState.currentPage != targetIndex && !pagerState.isScrollInProgress) {
-                            pagerState.animateScrollToPage(targetIndex)
-                        }
-                    }
-
-                    LaunchedEffect(pagerState.settledPage, semesters, pagerState.isScrollInProgress) {
-                        if (!pagerState.isScrollInProgress) {
-                            val semesterAtPage = semesters.getOrNull(pagerState.settledPage)?.overallSemester
-                            if (semesterAtPage != null && semesterAtPage != performanceState.selectedSemester) {
-                                onSemesterClick(semesterAtPage)
+            PullToRefreshBox(
+                isRefreshing = performanceState.isLoading,
+                onRefresh = onRefresh
+            ) {
+                HorizontalPager(
+                    state = pagerState,
+                    key = { index -> semesters.getOrNull(index)?.overallSemester ?: index },
+                    modifier = Modifier.fillMaxSize(),
+                    pageSpacing = 16.dp,
+                    verticalAlignment = Alignment.Top
+                ) { pageIndex ->
+                    when {
+                        performanceState.isLoading -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator()
                             }
                         }
-                    }
 
-                    SessionStrip(
-                        semesters = semesters,
-                        onClick = onSemesterClick,
-                        selectedSemester = performanceState.selectedSemester
-                    )
+                        semesters.isEmpty() -> {
+                            Text("Не вдалося завантажити дані :(")
+                        }
 
-                    HorizontalPager(
-                        state = pagerState,
-                        key = { index -> semesters.getOrNull(index)?.overallSemester ?: index },
-                        modifier = Modifier.fillMaxSize(),
-                        pageSpacing = 16.dp,
-                        verticalAlignment = Alignment.Top
-                    ) { pageIndex ->
-                        val pageData = semesters[pageIndex]
-                        val filtered = marks.filter { it.semesterNumber == pageData.overallSemester }
-                        val selectedSemesterIndex = semesterStat.indexOfFirst { it.overallSemester == pageData.overallSemester }
+                        else -> {
+                            val pageData = semesters[pageIndex]
+                            val filtered =
+                                marks.filter { it.semesterNumber == pageData.overallSemester }
+                            val selectedSemesterIndex =
+                                semesterStat.indexOfFirst { it.overallSemester == pageData.overallSemester }
 
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                        ) {
-                            if (semesterStat.isNotEmpty()) {
-                                item(
-                                    "session_statistics_$selectedSemesterIndex"
-                                ) {
-                                    SessionStatistics(
-                                        sessionStatistic = semesterStat[selectedSemesterIndex]
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                            ) {
+                                if (semesterStat.isNotEmpty()) {
+                                    item(
+                                        "session_statistics_$selectedSemesterIndex"
+                                    ) {
+                                        SessionStatistics(
+                                            sessionStatistic = semesterStat[selectedSemesterIndex]
+                                        )
+                                    }
+                                }
+                                items(
+                                    filtered,
+                                    { "${it.semesterNumber}_${it.discipline}_${it.type}" }) { discipline ->
+                                    SessionExpandableButton(
+                                        mark = discipline,
+                                        badgeText = discipline.scoreEcts,
+                                        badgeColor = scoreToColor(
+                                            score = discipline.score100,
+                                            isDark = isSystemInDarkTheme()
+                                        ),
+                                        badgeColorText = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                 }
-                            }
-                            items(filtered, {"${it.semesterNumber}_${it.discipline}_${it.type}"}) { discipline ->
-                                SessionExpandableButton(
-                                    mark = discipline,
-                                    badgeText = discipline.scoreEcts,
-                                    badgeColor = scoreToColor(
-                                        score = discipline.score100,
-                                        isDark = isSystemInDarkTheme()
-                                    ),
-                                    badgeColorText = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
                             }
                         }
                     }
