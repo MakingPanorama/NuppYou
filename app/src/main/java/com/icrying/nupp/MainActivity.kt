@@ -36,8 +36,10 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navigation
+import androidx.navigation.toRoute
 import com.example.nupp.ui.theme.NUPPTheme
 import com.icrying.nupp.communication.NetworkModule
 import com.icrying.nupp.ui.home.Debts
@@ -48,10 +50,13 @@ import com.icrying.nupp.ui.home.HomeScreen
 import com.icrying.nupp.ui.home.IndividualPlan
 import com.icrying.nupp.ui.home.MidSessionControl
 import com.icrying.nupp.ui.home.Performance
+import com.icrying.nupp.ui.home.TeacherSchedule
 import com.icrying.nupp.ui.home.Teachers
+import com.icrying.nupp.ui.home.TeachersGraph
 import com.icrying.nupp.ui.home.education.individual.PlanRoute
 import com.icrying.nupp.ui.home.education.midsession.MidSessionRoute
 import com.icrying.nupp.ui.home.education.perfomance.PerformanceRoute
+import com.icrying.nupp.ui.home.education.teachers.TeachersRoute
 import com.icrying.nupp.ui.login.LoginRoute
 import com.icrying.nupp.ui.navigation.AppTab
 import com.icrying.nupp.ui.navigation.AppTabView
@@ -195,7 +200,7 @@ fun MainScreen(
             navigation<HomeGraph>(startDestination = Home) {
                 composable<Home> {
                     HomeScreen(
-                        onNavigateToTeachers = { navController.navigate(Teachers(null)) },
+                        onNavigateToTeachers = { navController.navigate(Teachers) },
                         onNavigateToEducation = { navController.navigate(Education) }
                     )
                 }
@@ -216,14 +221,14 @@ fun MainScreen(
                     composable<IndividualPlan> { PlanRoute(
                         onBack = {navController.popBackStack()},
                         onTeacherClick = {teacherId ->
-                            navController.navigate(Teachers(teacherId = teacherId))
+                            navController.navigate(TeacherSchedule(teacherId = teacherId))
                         })
                     }
                     composable<MidSessionControl> {
                         MidSessionRoute(
                             onBack = {navController.popBackStack()},
                             onTeacherClick = {teacherId ->
-                                navController.navigate(Teachers(teacherId = teacherId))
+                                navController.navigate(TeacherSchedule(teacherId = teacherId))
                             }
                         )
                     }
@@ -231,7 +236,20 @@ fun MainScreen(
 
                 }
 
-                composable<Teachers> {}
+                navigation<TeachersGraph>(startDestination = Teachers) {
+                    composable<Teachers> {
+                        TeachersRoute(
+                            onBack = {navController.popBackStack()},
+                            onTeacherClick = {teacherId ->
+                                navController.navigate(TeacherSchedule(teacherId))
+                            }
+                        )
+                    }
+                    composable<TeacherSchedule> { backStackEntry ->
+                        val data = backStackEntry.toRoute<TeacherSchedule>()
+                        ScheduleRoute(teacherId = data.teacherId, reselectTrigger = 0, onBack = {navController.popBackStack()})
+                    }
+                }
             }
             composable<Schedule> {
                 ScheduleRoute(reselectTrigger = scheduleTrigger)
