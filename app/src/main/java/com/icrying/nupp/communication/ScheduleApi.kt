@@ -46,7 +46,7 @@ data class ScheduleRequest(
     @Serializable(with = LocalDateIsoSerializer::class)
     val dateEnd: LocalDate,
     val studentId: Int? = null,
-    val teacherId: Int = null?
+/    val teacherId: Int? = null
 )
 
 @Serializable
