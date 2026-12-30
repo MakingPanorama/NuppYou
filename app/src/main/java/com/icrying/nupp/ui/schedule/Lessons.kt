@@ -77,6 +77,19 @@ fun ViewLessons(
 
                     ) {
                         Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(6.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Text(
+                                text = "${lesson.number} пара",
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier
+                                    .padding(6.dp, 2.dp)
+                            )
+                        }
+
+                        Surface(
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             shape = RoundedCornerShape(6.dp),
                             color = MaterialTheme.colorScheme.secondaryContainer
