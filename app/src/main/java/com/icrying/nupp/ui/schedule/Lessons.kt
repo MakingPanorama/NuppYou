@@ -3,6 +3,7 @@ package com.icrying.nupp.ui.schedule
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -73,8 +74,20 @@ fun ViewLessons(
                         modifier = modifier
                             .fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
-
                     ) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(6.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Text(
+                                text = "${lesson.number} пара",
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier
+                                    .padding(6.dp, 2.dp)
+                            )
+                        }
+
                         Surface(
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             shape = RoundedCornerShape(6.dp),
@@ -88,27 +101,36 @@ fun ViewLessons(
                             )
                         }
 
-                        Surface(
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            shape = RoundedCornerShape(6.dp)
+                        Box(
+                            contentAlignment = Alignment.CenterEnd,
+                            modifier = Modifier
+                                .fillMaxWidth()
                         ) {
-                            Row(
-                                modifier = modifier.padding(8.dp, 0.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                            Surface(
+                                border = BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outlineVariant
+                                ),
+                                shape = RoundedCornerShape(6.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Circle,
-                                    contentDescription = null,
-                                    modifier = modifier.size(6.dp),
-                                    tint = lessonTypeColor.dot
-                                )
-                                Text(
-                                    modifier = modifier
-                                        .padding(6.dp, 2.dp),
-                                    text = lesson.typeLabel,
-                                    style = MaterialTheme.typography.titleSmall
-                                )
+                                Row(
+                                    modifier = modifier.padding(8.dp, 0.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Circle,
+                                        contentDescription = null,
+                                        modifier = modifier.size(6.dp),
+                                        tint = lessonTypeColor.dot
+                                    )
+                                    Text(
+                                        modifier = modifier
+                                            .padding(6.dp, 2.dp),
+                                        text = lesson.typeLabel,
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                }
                             }
                         }
 
