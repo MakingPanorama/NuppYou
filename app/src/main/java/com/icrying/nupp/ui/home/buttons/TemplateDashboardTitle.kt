@@ -113,7 +113,7 @@ fun LargeDashboardTitle(
 fun CompactDashboardTitle(
     onClick: () -> Unit,
     title: String,
-    imageVector: ImageVector,
+    imageVector: ImageVector? = null,
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     descriptionText: String? = null,
@@ -135,17 +135,19 @@ fun CompactDashboardTitle(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(
-                imageVector = imageVector,
-                contentDescription = title,
-                modifier = Modifier.size(28.dp)
-            )
+            if (imageVector != null) {
+                Icon(
+                    imageVector = imageVector,
+                    contentDescription = title,
+                    modifier = Modifier.size(28.dp)
+                )
 
-            VerticalDivider(
-                modifier = Modifier.fillMaxHeight(),
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
+                VerticalDivider(
+                    modifier = Modifier.fillMaxHeight(),
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+            }
 
             Column(
                 modifier = Modifier.padding(8.dp).weight(1f),
