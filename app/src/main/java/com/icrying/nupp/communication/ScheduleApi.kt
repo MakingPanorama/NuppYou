@@ -45,7 +45,8 @@ data class ScheduleRequest(
     val dateStart: LocalDate,
     @Serializable(with = LocalDateIsoSerializer::class)
     val dateEnd: LocalDate,
-    val studentId: Int
+    val studentId: Int? = null,
+    val teacherId: Int? = null
 )
 
 @Serializable
@@ -80,6 +81,11 @@ data class PeriodDto(
 interface ScheduleApi {
     @POST("time-table/student")
     suspend fun getStudentSchedule(
+        @Body request: ScheduleRequest
+    ): List<ScheduleDayDto>
+
+    @POST("time-table/teacher")
+    suspend fun getTeacherSchedule(
         @Body request: ScheduleRequest
     ): List<ScheduleDayDto>
 }

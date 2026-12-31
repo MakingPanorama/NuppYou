@@ -13,6 +13,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.pullToRefresh
@@ -31,6 +32,7 @@ import com.icrying.nupp.model.DayItem
 import com.icrying.nupp.model.LoadDirection
 import com.icrying.nupp.model.MainViewModel
 import com.icrying.nupp.model.ScheduleUiState
+import com.icrying.nupp.ui.home.buttons.BackTopBar
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -40,10 +42,16 @@ import kotlin.time.Duration.Companion.seconds
 @Composable
 fun ScheduleRoute(
     mainView: MainViewModel = viewModel(),
-    reselectTrigger: Int
+    reselectTrigger: Int,
+    onBack: (() -> Unit)? = null,
+    teacherId: Int? = null
 ) {
     val state by mainView.uiState.collectAsStateWithLifecycle()
     val today = LocalDate.now(ZoneId.of("Europe/Kyiv"))
+
+    LaunchedEffect(teacherId) {
+        mainView.initSchedule(teacherId)
+    }
 
     return ScheduleScreen(
         uiState = state,
@@ -56,7 +64,9 @@ fun ScheduleRoute(
                 dateEnd = today.plusDays(14),
                 merge = true
             )
-        }
+        },
+        teacherId = teacherId,
+        onBack = onBack
     )
 }
 
@@ -67,6 +77,8 @@ fun ScheduleScreen(
     onDateClicked: (DayItem) -> Unit,
     loadDays: (LoadDirection) -> Unit,
     onRefresh: () -> Unit,
+    teacherId: Int?,
+    onBack: (() -> Unit)? = null,
     @SuppressLint("ModifierParameter") modifier: Modifier = Modifier
 ) {
     val kyivZone = remember { ZoneId.of("Europe/Kyiv") }
@@ -124,56 +136,65 @@ fun ScheduleScreen(
         }
     }
 
-    Column(
-        modifier = modifier.padding(26.dp, 30.dp)
-    ) {
-        DayStrip(
-            days = uiState.days,
-            selectedDay = uiState.selectedDay,
-            onDayClick = onDateClicked,
-            lessons = uiState.lessonsByDay,
-            //scrollToCur = scrollToCurrentDay,
-            isLoadingMore = uiState.isLoadingMore,
-            onLoadDir = loadDays
-        )
-        Spacer(modifier=modifier.height(16.dp))
-
-        Box(
-            modifier = Modifier.pullToRefresh(
-                state = pullState,
-                isRefreshing = uiState.isRefreshing,
-                onRefresh = onRefresh,
-                enabled = !pagerState.isScrollInProgress,
-                threshold = 120.dp
-            )
+    Scaffold(
+        topBar = {
+            if (onBack != null) {
+                BackTopBar(title = "Розклад викладача", onBack = onBack)
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = modifier.padding(innerPadding)
         ) {
-            HorizontalPager(
-                state = pagerState,
-                key = { index -> days.getOrNull(index)?.date ?: index },
-                modifier = Modifier.fillMaxSize(),
-                pageSpacing = 16.dp
-            ) { pageIndex ->
-                val pageDate = days[pageIndex]
-                val dayLessons = uiState.lessonsByDay[pageDate.date].orEmpty()
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    if (dayLessons.isEmpty()) {
-                        EmptyLessonsState(pageDate.date)
-                    } else {
-                        ViewLessons(dayLessons, pageDate.date, nowTick)
+            DayStrip(
+                days = uiState.days,
+                selectedDay = uiState.selectedDay,
+                onDayClick = onDateClicked,
+                lessons = uiState.lessonsByDay,
+                //scrollToCur = scrollToCurrentDay,
+                isLoadingMore = uiState.isLoadingMore,
+                onLoadDir = loadDays
+            )
+            Spacer(modifier = modifier.height(16.dp))
+
+            Box(
+                modifier = Modifier.pullToRefresh(
+                    state = pullState,
+                    isRefreshing = uiState.isRefreshing,
+                    onRefresh = onRefresh,
+                    enabled = !pagerState.isScrollInProgress,
+                    threshold = 120.dp
+                )
+                    .padding(horizontal = 6.dp)
+            ) {
+                HorizontalPager(
+                    state = pagerState,
+                    key = { index -> days.getOrNull(index)?.date ?: index },
+                    modifier = Modifier.fillMaxSize(),
+                    pageSpacing = 16.dp
+                ) { pageIndex ->
+                    val pageDate = days[pageIndex]
+                    val dayLessons = uiState.lessonsByDay[pageDate.date].orEmpty()
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        if (dayLessons.isEmpty()) {
+                            EmptyLessonsState(pageDate.date)
+                        } else {
+                            ViewLessons(dayLessons, pageDate.date, nowTick)
+                        }
                     }
                 }
-            }
 
-            PullToRefreshDefaults.Indicator(
-                state = pullState,
-                isRefreshing = uiState.isRefreshing,
-                modifier = Modifier.align(Alignment.TopCenter),
-                maxDistance = 40.dp
-            )
+                PullToRefreshDefaults.Indicator(
+                    state = pullState,
+                    isRefreshing = uiState.isRefreshing,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    maxDistance = 40.dp
+                )
+            }
         }
     }
 }

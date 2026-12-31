@@ -90,7 +90,8 @@ data class TeacherDto(
     @SerialName("name") val fullName: String? = null,
     val firstName: String? = null,
     val lastName: String? = null,
-    val secondName: String? = null
+    val secondName: String? = null,
+    val chairName: String? = null
 )
 
 @Serializable
@@ -185,6 +186,10 @@ data class MidSessionRequest(
     val semester: Int
 )
 
+@Serializable
+data class FindTeacherRequest(
+    val name: String
+)
 
 @Serializable
 data class AuthResponse(
@@ -237,8 +242,16 @@ interface StudentApi {
     @POST("additional/exam/overall-performance")
     suspend fun getOverallPerformance(): OverallPerformanceDto
 
+    // Need Auth
     @POST("additional/attestation/my-marks")
     suspend fun getMidSessionMarks(
         @Body request: MidSessionRequest
     ): MidSessionDto
+
+
+    // No Auth
+    @POST("other/search-teachers")
+    suspend fun getSearchTeachers(
+        @Body request: FindTeacherRequest
+    ): List<TeacherDto>
 }

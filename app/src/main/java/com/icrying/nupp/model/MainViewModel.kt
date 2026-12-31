@@ -23,13 +23,30 @@ class MainViewModel(
     private val scheduleApi: ScheduleApi = NetworkModule.scheduleApi
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(createInitialUiState())
+    private var isInitialized = false
+    private var activeTeacherId: Int? = null
 
     val uiState: StateFlow<ScheduleUiState> = _uiState.asStateFlow()
 
     val profileStorage = NetworkModule.profileStorage.profileFlow
 
-    init {
-        loadFromCache()
+    fun initSchedule(teacherId: Int?) {
+        if (isInitialized && activeTeacherId == teacherId) return
+
+        activeTeacherId = teacherId
+        isInitialized = true
+
+        val today = LocalDate.now(ZoneId.of("Europe/Kyiv"))
+
+        if (activeTeacherId == null) {
+            // Continue as usual
+            loadFromCache()
+        } else {
+            if (_uiState.value.days.isEmpty()) {
+                _uiState.update { it.copy(days = buildDay(today.minusDays(14), today.plusDays(14))) }
+            }
+            refreshSchedule(direction = null, merge = false)
+        }
     }
 
     private fun loadFromCache(): Boolean {
@@ -107,22 +124,31 @@ class MainViewModel(
                     val data = NetworkModule.studentApi.getUserInfo()
                     NetworkModule.profileStorage.saveProfile(data)
                 }
-                val studentID = profileStorage.value?.accounts!!.first().id
+                if (profileStorage.value?.accounts?.isEmpty() == true) {
+                    _uiState.update { it.copy(errorMessage = "Не визначено ID студента *_*") }
+                    return@launch
+                }
+                val studentID = if (activeTeacherId != null) activeTeacherId else profileStorage.value?.accounts!!.first().id
+
                 val request = ScheduleRequest(
                     dateStart = dateStart,
                     dateEnd = dateEnd,
-                    studentId = studentID // 31224 for e.x
+                    studentId = studentID,
+                    teacherId = studentID// 31224 for e.x
                 )
                 Log.d("ScheduleProbs", "dateStart -> $dateStart , dateEnd -> $dateEnd", Throwable())
 
-                val date: List<ScheduleDayDto> = scheduleApi.getStudentSchedule(request)
+                var date: List<ScheduleDayDto> = if (activeTeacherId != null) scheduleApi.getTeacherSchedule(request) else scheduleApi.getStudentSchedule(request)
                 val lessons = date.toLessons()
                 val grouped = lessons.groupBy { LocalDate.parse(it.date) }
                 Log.d("ScheduleProbs", "LESSONS: $grouped")
 
-                NetworkModule.profileStorage.saveDays(
-                    grouped.mapKeys { it.key.toString() }
-                )
+                // Don't save teacher schedule!!!
+                if (activeTeacherId == null) {
+                    NetworkModule.profileStorage.saveDays(
+                        grouped.mapKeys { it.key.toString() }
+                    )
+                }
 
                 Log.d("ScheduleProbs", "Lessons: $grouped")
                 val newDays = if (direction != null) buildDay(dateStart, dateEnd) else emptyList()
